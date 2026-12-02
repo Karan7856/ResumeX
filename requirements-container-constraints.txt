@@ -1,0 +1,20 @@
+# Runtime dependency resolution verified on Python 3.10 / Linux amd64.
+# Direct project requirements stay pinned in requirements.txt.
+annotated-doc==0.0.6
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+click==8.5.1
+distro==1.9.0
+exceptiongroup==1.3.2
+h11==0.16.0
+httpcore==1.0.9
+idna==3.20
+lxml==6.2.1
+opentelemetry-api==1.45.3
+packaging==26.3
+pydantic-core==2.50.2
+sniffio==1.3.1
+starlette==1.7.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5

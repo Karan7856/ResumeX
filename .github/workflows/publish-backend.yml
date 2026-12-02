@@ -1,0 +1,51 @@
+name: Verify ResumeX backend container
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions: {}
+
+jobs:
+  verify:
+    if: github.repository == 'Karan7856/ResumeX' && github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      IMAGE: resumex-backend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build backend
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          version="${GITHUB_REF_NAME#v}"
+          docker build --platform linux/amd64 \
+            --build-arg RESUMEX_VERSION="$version" \
+            --build-arg RESUMEX_REVISION="$GITHUB_SHA" \
+            --tag "$IMAGE:$version" .
+      - name: Run isolated container smoke test
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          container="$(docker run --detach --network none --read-only \
+            --tmpfs /tmp:rw,nosuid,nodev,noexec --cap-drop ALL \
+            --security-opt no-new-privileges "$IMAGE:$version")"
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          if ! docker exec -i "$container" python - < scripts/container_smoke.py; then
+            docker logs "$container"
+            exit 1
+          fi
+          for attempt in {1..25}; do
+            if [[ "$(docker inspect --format '{{.State.Health.Status}}' "$container")" == healthy ]]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs "$container"
+          exit 1

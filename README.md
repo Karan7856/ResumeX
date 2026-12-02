@@ -4,9 +4,9 @@
 
 ResumeX helps students and early-career applicants see how their résumé aligns with a target role, understand which competencies need stronger evidence, and build a weekly study plan. It combines **17 career roles**, **92 weighted scoring criteria**, and two downloadable roadmap modes.
 
-![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688) ![React](https://img.shields.io/badge/UI-React-087EA4) ![Vite](https://img.shields.io/badge/Build-Vite-646CFF)
+[![Latest GitHub release](https://img.shields.io/github/v/release/Karan7856/ResumeX)](https://github.com/Karan7856/ResumeX/releases/latest) ![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688) ![React](https://img.shields.io/badge/UI-React-087EA4) ![Vite](https://img.shields.io/badge/Build-Vite-646CFF)
 
-[Features](#features) · [Career roles](#career-roles) · [Architecture](#architecture) · [Setup](#local-installation) · [User guide](#user-guide) · [API reference](docs/API.md) · [Tests](#tests-and-verification)
+[Features](#features) · [Career roles](#career-roles) · [Architecture](#architecture) · [Setup](#local-installation) · [Docker](#containerized-backend) · [User guide](#user-guide) · [API reference](docs/API.md) · [Tests](#tests-and-verification)
 
 ![ResumeX career-role analysis showing a Full-Stack Developer match score and roadmap controls](docs/screenshots/resume-analysis.png)
 
@@ -88,13 +88,26 @@ The backend validates the upload and returns the evidence and competency data. R
 
 React, FastAPI, pypdf, python-docx, Groq, and pdfmake are direct dependencies. Major validators, build tools, and supporting libraries are listed by their use above. Exact installs are defined in [requirements.txt](requirements.txt) and [the npm lockfile](frontend/package-lock.json).
 
+## Containerized backend
+
+Build the Linux AMD64 backend locally from this source. ResumeX v1.0.0 is a source-only release. No GHCR image is available. See [GitHub Releases](https://github.com/Karan7856/ResumeX/releases).
+
+```sh
+docker build --platform linux/amd64 -t resumex-backend:local .
+docker run --rm -p 127.0.0.1:8022:8022 resumex-backend:local
+```
+
+Check [backend health](http://127.0.0.1:8022/api/health). Keep the existing frontend setup to build the UI and export roadmaps in the browser.
+
+The image enables local contextual analysis and disables experimental remote extraction and hybrid analysis by default. Generic role analysis works without a provider key. To enable Custom JD, create a local file outside the image build context containing `GROQ_API_KEY=<your key>`, then pass `--env-file <path>` to `docker run` before the image name. Keep this file out of Git and share only résumés and job descriptions you are authorized to send to Groq.
+
+From the clone, run the manual frontend install and startup commands below with `VITE_RESUMEX_DUAL_ROADMAP=1`. Vite uses `http://127.0.0.1:8022` by default. Set `VITE_API_URL` before starting Vite if you map the backend to a different host port. Open the frontend at `http://localhost:5173` or `http://127.0.0.1:5173`, the origins allowed by the local API. Keep the backend bound to loopback for local use.
+
 ## Local installation
 
 The public setup was verified on Windows with Python **3.10.11** and Node.js **24.14.0**. The local npm and Git versions checked for this guide are **11.9.0** and **2.55.0.windows.2**. These are reference versions, not published minimums. The macOS and Linux commands are provided for equivalent setups and were not exercised in the release verification.
 
 Check your tools with `python --version`, `node --version`, `npm --version`, and `git --version`. On Windows, run `py -3.10 --version` if you use the Python launcher. On macOS or Linux, use `python3.10 --version` if it is installed under that name.
-
-The clone commands use the **proposed** repository. Until it is published, use the sanitized source directory and skip the clone and directory-change steps.
 
 ### Windows PowerShell
 

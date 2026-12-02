@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!requirements.txt
+!requirements-container-constraints.txt
+!THIRD-PARTY-NOTICES.md
+!app/
+!app/*.py
+!app/skill_aliases.json
