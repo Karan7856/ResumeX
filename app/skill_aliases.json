@@ -1,0 +1,20 @@
+{
+  "Python": ["Python"],
+  "Java": ["Java"],
+  "Git": ["Git"],
+  "SQL": ["SQL"],
+  "C": ["C"],
+  "React": ["React", "React.js", "React JS"],
+  "Node.js": ["Node.js", "NodeJS", "Node JS"],
+  "JavaScript": ["JavaScript", "Java Script", "ECMAScript", "JS"],
+  "TypeScript": ["TypeScript", "Type Script", "TS"],
+  "PostgreSQL": ["PostgreSQL", "Postgres", "Postgres SQL", "Postgre SQL"],
+  "MySQL": ["MySQL", "My SQL"],
+  "C++": ["C++", "C plus plus"],
+  "C#": ["C#", "C sharp"],
+  ".NET": [".NET", "Dotnet", "Dot Net"],
+  "FastAPI": ["FastAPI", "Fast API"],
+  "Speech synthesis": ["Speech synthesis", "text-to-speech", "text to speech", "TTS"],
+  "scikit-learn": ["scikit-learn", "scikit learn", "sklearn"],
+  "Django": ["Django"]
+}

@@ -1,0 +1,79 @@
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and package/build output
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+
+# Environment secrets and local configuration
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+
+# Local resume documents may contain personal information
+resumes/*
+!resumes/.gitkeep
+indepecdent_cv_testing/
+*.pdf
+*.docx
+# Internal development reports link named candidates to résumé results.
+/docs/dual-roadmap-personalization.md
+/docs/full-stack-project-driven-curriculum.md
+/docs/normal-roadmap-gap-first-audit.md
+
+# Application data: uploaded résumés, SQLite databases and screening snapshots
+# contain candidate personal information and must never be committed.
+data/
+screening_snapshots/
+
+# SQLite databases and their journal/WAL/shared-memory sidecar files, anywhere
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+*-journal
+
+# Historical job-portal pages may include contact details; keep them local
+job_descriptions/**/*.htm
+job_descriptions/**/*.html
+
+# Frontend dependencies and tool caches
+node_modules/
+.vite/
+
+# Leftover temporary directories from interrupted test runs
+tests/tmp*/
+
+# Generated results and temporary files
+outputs/
+results/
+output/
+tmp/
+temp/
+*.log
+*.tmp
+*.bak
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

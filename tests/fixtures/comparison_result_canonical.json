@@ -1,0 +1,11 @@
+{
+  "score": 87.5,
+  "details": {
+    "candidate_name": "Jordan Example",
+    "matching_skills": ["Python", "SQL"],
+    "missing_important_skills": ["Kubernetes"],
+    "experience_requirement_met": true,
+    "overall_match_percentage": 87.5,
+    "final_verdict": "Strong match"
+  }
+}

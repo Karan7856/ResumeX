@@ -1,0 +1,27 @@
+Software Developer
+
+We are seeking a Software Developer to help design, build, and maintain reliable applications and services. You will work with product managers, designers, and engineers to turn customer and business needs into clear technical solutions.
+
+Responsibilities
+- Develop, test, review, and maintain readable software using languages such as Python, Java, JavaScript, TypeScript, C#, or Go.
+- Build and support web applications, APIs, and backend services.
+- Use data structures, algorithms, and sound software design practices to solve engineering problems.
+- Work with relational or NoSQL databases to store and retrieve application data.
+- Diagnose defects, investigate production issues, and improve application performance and reliability.
+- Participate in code reviews, technical discussions, and Agile planning.
+- Write tests and documentation, and contribute to CI/CD and version-controlled development workflows.
+- Collaborate across teams and communicate progress, risks, and technical tradeoffs.
+
+Required Qualifications
+- Bachelor's degree in Computer Science, Software Engineering, or a related field, or equivalent practical experience.
+- Experience building software through coursework, internships, personal projects, or professional work.
+- Proficiency in at least one general-purpose programming language.
+- Understanding of object-oriented programming, data structures, algorithms, and debugging.
+- Familiarity with Git and relational databases such as PostgreSQL or MySQL.
+- Strong problem-solving, communication, and teamwork skills.
+
+Preferred Qualifications
+- Experience developing REST APIs or full-stack web applications.
+- Familiarity with cloud platforms such as AWS, Azure, or Google Cloud.
+- Exposure to automated testing, Docker, microservices, or CI/CD pipelines.
+- Ability to learn new tools and technologies and adapt to changing priorities.

@@ -1,0 +1,10 @@
+{
+  "score": 62,
+  "details": {
+    "name": "Taylor Example",
+    "matching_skills": ["Python"],
+    "missing_important_skills": ["SQL"],
+    "experience_requirement_met": null,
+    "verdict": "Potential match; experience is unclear"
+  }
+}

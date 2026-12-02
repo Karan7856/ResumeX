@@ -1,0 +1,41 @@
+{
+  "null_collections": {
+    "name": "Casey Example",
+    "skills": null,
+    "experiences": null,
+    "education": null,
+    "projects": null,
+    "certifications": null
+  },
+  "omitted_collections": {
+    "name": "Casey Example",
+    "skills": null,
+    "education": null
+  },
+  "nonempty_collections": {
+    "name": "Casey Example",
+    "skills": ["Python"],
+    "experiences": [
+      {
+        "company": "Example Co",
+        "skills_used": null
+      }
+    ],
+    "education": ["BSc Computer Science"],
+    "projects": ["Resume screening tool"],
+    "certifications": ["Cloud Fundamentals"]
+  },
+  "invalid_certifications_type": {
+    "certifications": "Cloud Fundamentals"
+  },
+  "invalid_experiences_type": {
+    "experiences": "Example Co"
+  },
+  "invalid_nested_skills_type": {
+    "experiences": [
+      {
+        "skills_used": 42
+      }
+    ]
+  }
+}
