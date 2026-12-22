@@ -6,11 +6,14 @@
 
 [![Release](https://img.shields.io/badge/release-v2.0.0-4f46e5.svg)](CHANGELOG.md)
 [![Live Demo](https://img.shields.io/badge/live%20demo-resume--x--henna.vercel.app-111827.svg)](https://resume-x-henna.vercel.app)
+[![Deployed on Vercel](https://img.shields.io/badge/Vercel-Serverless%20%2B%20Vite-000000.svg?logo=vercel)](https://resume-x-henna.vercel.app)
 [![Python](https://img.shields.io/badge/python-3.10.11-3776ab.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.162.0-009688.svg)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19.3.1-61dafb.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.3.5-646cff.svg)](https://vite.dev/)
-[![Tests](https://img.shields.io/badge/tests-444%20passing-047857.svg)](#testing--verification)
+[![Tests](https://img.shields.io/badge/tests-448%20passing-047857.svg)](#testing--verification)
+
+**Live App:** [https://resume-x-henna.vercel.app](https://resume-x-henna.vercel.app)
 
 </div>
 
@@ -26,7 +29,7 @@ In its local authorized placement workspace, ResumeX analyzes **757 deduplicated
 - **Data & Business:** Data Analyst / BI Analyst, Data Engineer, Data Scientist, Sales & Business Development Associate
 - **AI / ML Specialties (8 tracks):** Applied AI, Generative AI / LLM & RAG, AI Agent Engineer, NLP, Speech & Voice AI, Computer Vision, Machine Learning, and MLOps
 
-> **Privacy Note:** No private university HTML notices, personal résumés, API keys, or SQLite review databases are included in this public repository. A public clone works out of the box for all 17 career roles, dual roadmaps, and Copilot Local tools.
+> **Privacy Note:** No raw university HTML notices, personal résumés, API keys, or SQLite review databases are included in this public repository. Instead, a compact, PII-sanitized snapshot (`app/data/campus_placement_snapshot.json.gz` — `156.4 KB`, **757 drives / 564 companies / 368 roles**, scrubbed of emails, phone numbers, URLs, drive codes, and `.htm` paths) is bundled so public clones and the live Vercel deployment work out of the box across all 17 career roles, dual roadmaps, Copilot, and Placement insights.
 
 ---
 
@@ -40,7 +43,7 @@ In its local authorized placement workspace, ResumeX analyzes **757 deduplicated
   - XSS-safe Markdown table rendering, collapsible **Tools used** execution traces, desktop expand toggle, and mobile full-screen sheet
 - **Dual Career Roadmaps, Adaptive Checks & PDF Export** — Switch between the gap-first **Normal Roadmap** and the editable **Detailed Personalized Roadmap** (1–40 h/week, up to 16 weeks with explicit overflow reporting), complete with project-reuse recommendations, diagnostic skill checks, completion checklists, and browser-generated `pdfmake` PDF exports. Personalizing study preferences never mutates the résumé score.
 - **Custom Job Description Analysis** — Paste any role title and JD. Groq extracts structured requirements once (`JobD`) and résumé facts (`Resume`), Python computes the deterministic match score, and gap-validated advice falls back to deterministic rules if the LLM is unavailable.
-- **LPU Campus Placement Package & Role Explorer** *(with authorized local data)* — Filter campus drives by minimum CTC (`5+`, `8+`, `10+`, `15+`, `20+ LPA`), custom LPA range, monthly stipend, role aliases (`SDE`, `Data Analyst`, `AI/ML`, `Backend`, etc.), and company acronyms (`TCS`, `CTS`, `PwC`, `EY`, `L&T`, `HCL`, `JPMC`, `GS`, `MMT`, `IBM`). Guards against fixed/variable breakups and monthly `lacs per month` stipends, deduplicates re-saved notices semantically, and reports both unique companies and total drives.
+- **LPU Campus Placement Package & Role Explorer** — Works out of the box via the bundled PII-sanitized LPU snapshot (or live local HTML notices). Filter **757 campus drives across 564 unique companies** by preset LPA chips (`5+`, `8+`, `10+`, `15+`, `20+ LPA`), custom minimum LPA, **Role filter** (`SDE`, `Data Analyst`, `AI/ML`, `Backend`, etc.), **Company search** (including 10 Indian recruiter acronym groups: `TCS`, `CTS`, `PwC`, `EY`, `L&T`, `HCL`, `JPMC`, `GS`, `MMT`, `IBM`), and **Highest / Lowest CTC sort**, plus browse **368 campus job titles** across the top 10 role families. Guards against fixed/variable breakups and monthly `lacs per month` stipends, deduplicates re-saved notices semantically, and reports both unique companies and total drives.
 
 ---
 
@@ -48,7 +51,7 @@ In its local authorized placement workspace, ResumeX analyzes **757 deduplicated
 
 ```mermaid
 flowchart LR
-    UI["React 19 + Vite UI<br/>(Workspaces + CopilotDrawer)"] -->|HTTP / Multipart| API["FastAPI v2.0.0<br/>(Validation & Threadpool)"]
+    UI["React 19 + Vite UI<br/>(Workspaces + CopilotDrawer)"] -->|HTTP / Multipart| API["FastAPI v2.0.0<br/>(Uvicorn / Vercel Serverless)"]
     API --> Extract["In-Memory PDF / DOCX Parser<br/>(pypdf / python-docx)"]
     Extract --> Core["Deterministic Python Engines<br/>(profile_matching · candidate_profile · capability_reasoning)"]
     Core --> UI
@@ -56,7 +59,7 @@ flowchart LR
     Agent <--> Tools["7 Read-Only Deterministic Tools<br/>(app/copilot_tools.py · PII-redacted)"]
     Agent <--> Groq["Groq API<br/>(openai/gpt-oss-120b)"]
     Agent -->|Local mode / fallback| Tools
-    Tools --> Stats["LPU Placement Stats Engine<br/>(app/placement_stats.py · LRU-cached)"]
+    Tools --> Stats["LPU Placement Stats Engine<br/>(app/placement_stats.py · Local HTML + Sanitized Snapshot)"]
     Extract --> Groq
     API --> Review["Optional Local Placement Catalogue<br/>& SQLite Approval Ledger"]
 ```
@@ -86,6 +89,7 @@ Read more in [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md), [docs/archi
 | **Styling** | Tailwind CSS / `@tailwindcss/vite` | `4.3.3` |
 | **Icons** | lucide-react | `1.65.0` |
 | **PDF Export** | pdfmake | `0.2.23` |
+| **Cloud Deployment** | Vercel (Vite Static SPA + Python Serverless Function via `api/index.py` & `vercel.json`) | Production (`resume-x-henna.vercel.app`) |
 
 ### AI Agent Tech Stack (ResumeX Copilot)
 
@@ -211,17 +215,15 @@ VITE_RESUMEX_DUAL_ROADMAP=1 VITE_RESUMEX_HYBRID_ROADMAP=0 \
 
 ## Deploy to Vercel
 
-**Live deployment:** [https://resume-x-henna.vercel.app](https://resume-x-henna.vercel.app)
+**Live production deployment:** [https://resume-x-henna.vercel.app](https://resume-x-henna.vercel.app) *(full multi-tool Groq **AI Agent** mode, **Custom JD**, **17 Career Roles**, and **564-company / 757-drive Placement Insights** active)*
 
-ResumeX ships with an all-in-one Vercel configuration (`vercel.json` + `api/index.py`) that builds the React/Vite frontend and runs the FastAPI backend as a Python serverless function under the same origin (zero CORS setup needed).
+ResumeX ships with an all-in-one Vercel configuration (`vercel.json` + `api/index.py` + `.vercelignore`) that builds the React/Vite frontend into `frontend/dist` and runs the FastAPI backend as a Python serverless function under the same origin (zero CORS setup needed, `maxDuration: 60` with Fluid Compute).
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Karan7856/ResumeX)
+1. Go to [vercel.com/new](https://vercel.com/new) and click **Import** next to **`Karan7856/ResumeX`** *(use **Import** rather than Clone so pushes to `main` auto-deploy without creating a duplicate repo)*.
+2. Keep **Root Directory** as `./` and change **Application Preset** from `Services` to **`Other`** — `vercel.json` handles the frontend build (`frontend/dist`) and routes `/api/*` to `api/index.py`.
+3. Under **Settings → Environment Variables**, add `GROQ_API_KEY` (and click **Redeploy** if added after the initial build) to enable Custom JD analysis and Copilot **AI Agent** mode.
 
-1. Go to [vercel.com/new](https://vercel.com/new) and import **`Karan7856/ResumeX`**.
-2. Leave **Root Directory** as `./` and set **Application Preset** to **Other** — `vercel.json` configures the frontend build (`frontend/dist`) and routes `/api/*` to `api/index.py`.
-3. *(Optional)* Add `GROQ_API_KEY` under **Environment Variables** to enable Custom JD analysis and Copilot **AI Agent** mode, then click **Deploy**.
-
-> **Campus dataset on Vercel:** A compact, PII-sanitized snapshot of the LPU campus placement dataset (**757 drives / 564 companies / 368 roles**) is bundled at `app/data/campus_placement_snapshot.json.gz` so **Placement insights** and Copilot placement queries work live on Vercel while raw HTML notices remain private/gitignored. Refresh it locally anytime with `python scripts/export_campus_snapshot.py`.
+> **Campus dataset & upload limit on Vercel:** A compact, PII-sanitized snapshot of the LPU campus placement dataset (**757 drives / 564 companies / 368 roles**, `156.4 KB`) is bundled at `app/data/campus_placement_snapshot.json.gz` so **Placement insights** and Copilot placement queries work live on Vercel while raw HTML notices remain private/gitignored. Refresh it locally anytime with `python scripts/export_campus_snapshot.py`. Note that Vercel serverless functions cap request bodies at **4.5 MB** (vs. **10 MB** locally or in Docker).
 
 ---
 
@@ -234,8 +236,8 @@ ResumeX ships with an all-in-one Vercel configuration (`vercel.json` + `api/inde
 | `POST /api/placement/skill-profiles/{profile_id}/analyze` | Score a PDF/DOCX résumé locally for a career role and return contextual roadmap data |
 | `POST /api/copilot/chat` | Stateless Career Copilot agent (`message`, optional `resume`, `active_role_id`, `history`, `custom_jd_summary`, `use_llm`) |
 | `POST /api/analyze` | Custom JD analysis (`resume`, `role`, `job_description`) via single-pass Groq extraction + deterministic scoring |
-| `GET /api/placement/stats` | Query campus placement package/role statistics (`min_lpa`, `max_lpa`, `strict_above`, `role`, `company`, `min_stipend`, `sort_by`, `limit`) |
-| `GET /api/placement/discovered-roles` | Browse job titles and companies from authorized local placement HTML notices |
+| `GET /api/placement/stats` | Query campus placement package/role statistics (`min_lpa`, `max_lpa`, `strict_above`, `role`, `company`, `min_stipend`, `sort_by`, `limit`); reads local notices or falls back to bundled sanitized snapshot |
+| `GET /api/placement/discovered-roles` | Browse job titles, top 10 role families, and companies from local HTML notices or bundled sanitized snapshot |
 | `GET /api/placement/target-roles` | Eligible target categories, reviewed checklists, and coverage |
 | `POST /api/placement/target-roles/{target_id}/analyze` | Score résumé against a reviewed target-role checklist (`resume`, `checklist_version`) |
 | `GET /api/placement/roles` | Browse reviewed placement families and postings |
@@ -268,7 +270,9 @@ Uploads accept text-based **PDF** and **DOCX** up to **10 MB**, validated by ext
 
 ## Private LPU Placement Data Setup (Optional)
 
-A public clone works completely without private university files. For **verified campus listings**, **reviewed placement scoring**, and the **Package & Role Explorer**, an authorized custodian places these gitignored assets locally:
+A public clone (and the live Vercel deployment) works out of the box — including **Package & Role Explorer** (`/api/placement/stats`), **Browse Placement Roles** (`/api/placement/discovered-roles`), and **Copilot placement queries** — using the bundled PII-sanitized snapshot at `app/data/campus_placement_snapshot.json.gz`.
+
+For **human-reviewed single-posting checklist scoring**, local reviewer administration, or regenerating the snapshot after downloading new campus HTML notices (`python scripts/export_campus_snapshot.py`), an authorized custodian places these gitignored assets locally:
 
 | Local Path | Purpose |
 |---|---|
@@ -281,7 +285,7 @@ A public clone works completely without private university files. For **verified
 | `job_descriptions/portal_extra/` | Optional additional downloaded HTML notices (auto-merged & semantically deduplicated by `app/placement_stats.py`) |
 | `outputs/placement_review/approval-ledger-v1.sqlite3` | Local human approval ledger |
 
-Without these files, placement checklist and stats endpoints safely return `503` while Résumé analysis, Roadmaps, Custom JD, and Copilot career tools continue working normally. For local reviewer administration, see [docs/placement-evidence-review.md](docs/placement-evidence-review.md).
+Without these private Phase-F custodian files, only the reviewed checklist endpoints (`/api/placement/target-roles`, `/api/placement/roles/{id}/analyze`) return `503` while Résumé analysis, Roadmaps, Custom JD, Placement insights, and Copilot continue working normally. For local reviewer administration, see [docs/placement-evidence-review.md](docs/placement-evidence-review.md).
 
 ---
 
@@ -290,7 +294,7 @@ Without these files, placement checklist and stats endpoints safely return `503`
 Run from the repository root (use `.\venv\Scripts\python.exe` and `npm.cmd` on Windows):
 
 ```sh
-# Backend full unit & integration suite (402 tests, zero live LLM calls)
+# Backend full unit & integration suite (406 tests, zero live LLM calls)
 ./venv/bin/python -B -m unittest discover -s tests
 
 # Frontend unit tests (42 tests)
@@ -300,12 +304,12 @@ npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-Verified on `v2.0.0` (2026-12-22):
-- **402 / 402** backend tests passing
-- **42 / 42** frontend unit tests passing
-- **Vite production build** passing (`dist/`)
+Verified on `v2.0.0` (2026-12-23):
+- **406 / 406** backend tests passing (including Vercel serverless entrypoint, `ALLOWED_ORIGINS` CORS parsing, snapshot fallback loaders, and automated PII-scrubbing audit verifying 0 emails, 0 URLs, 0 `.htm` paths, and 0 Indian 10-digit phone numbers in `campus_placement_snapshot.json.gz`)
+- **42 / 42** frontend unit tests passing (**448** automated tests total)
+- **Vite production build** passing (`dist/`, verified zero hardcoded localhost URLs in production bundle)
 - **113 / 113** 17-role PDF/DOCX parity, upload fuzzing, prompt-injection, PII redaction, and CORS checks passing
-- Live desktop (`1440×900`) and mobile (`390×844`) browser E2E checks passing with **0 console errors** and **0 HTTP 4xx/5xx errors**
+- Live desktop (`1440×900`), mobile (`390×844`), and Vercel production (`https://resume-x-henna.vercel.app`) E2E checks passing — including live multi-tool Groq **AI Agent** mode — with **0 console errors**
 
 ---
 
@@ -339,11 +343,17 @@ ResumeX/
 │   ├── src/CopilotDrawer.jsx         # Slide-over Career Copilot agent UI
 │   ├── src/copilot.js                # Safe Markdown table parser & FormData helpers
 │   └── src/style.css                 # Responsive design system
-├── docs/                             # Architecture, Copilot agent & placement docs
-├── tests/                            # 402 backend tests & synthetic fixtures
+├── docs/                             # Architecture, API, Copilot agent & placement docs
+├── scripts/
+│   ├── export_campus_snapshot.py     # PII-scrubbing exporter for LPU placement snapshot
+│   └── container_smoke.py            # Non-root offline Docker smoke test
+├── tests/                            # 406 backend tests & synthetic fixtures
 ├── ARCHITECTURE_DECISIONS.md         # Core design ADRs (ADR-01 to ADR-06)
 ├── CHANGELOG.md                      # Release history
+├── Dockerfile                        # Hardened non-root Python backend container
+├── THIRD-PARTY-NOTICES.md            # Dependency license notices
 ├── .env.example                      # Safe environment variable template
+├── .vercelignore                     # Lean serverless bundle exclusions
 ├── vercel.json                       # All-in-one Vercel config (Vite + FastAPI)
 └── requirements.txt                  # Pinned Python dependencies
 ```
@@ -363,8 +373,8 @@ ResumeX/
 
 - **Frontend cannot reach backend:** Confirm `http://127.0.0.1:8022/api/health` responds `{"status":"ok"}`. Restart Vite after changing `VITE_API_URL`.
 - **Port `8022` or `5173` already in use:** Stop the existing process occupying the port before restarting.
-- **Copilot says `Local fallback`:** Either `GROQ_API_KEY` is not set in `.env`, the quota is exhausted, or Groq was unreachable. Deterministic local tools still answer accurately.
-- **Placement insights returns `503`:** Expected on a fresh public clone without private custodian data files (see [Private LPU Placement Data Setup](#private-lpu-placement-data-setup-optional)).
+- **Copilot says `Local fallback`:** Either `GROQ_API_KEY` is not set (locally in `.env` or on Vercel under **Settings → Environment Variables → Redeploy**), the quota is exhausted, or Groq was unreachable. Deterministic local tools still answer accurately.
+- **`/api/placement/target-roles` returns `503` in Network DevTools:** Expected when optional private Phase-F custodian files are absent (the UI handles it silently while **Placement insights** and all 17 career roles work out of the box from the bundled sanitized snapshot).
 
 ---
 
@@ -374,4 +384,4 @@ ResumeX currently has no declared open-source license. Third-party dependencies 
 
 ## Author
 
-**Karan Raj** · Lovely Professional University · [GitHub](https://github.com/Karan7856)
+**Karan Raj** · Lovely Professional University · [GitHub](https://github.com/Karan7856) · [Live App](https://resume-x-henna.vercel.app)
