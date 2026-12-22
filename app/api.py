@@ -49,10 +49,20 @@ ALLOWED_FILES = {
                               "application/octet-stream", "application/zip"}),
 }
 logger = logging.getLogger(__name__)
+def _allowed_origins() -> list[str]:
+    origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    extra = os.getenv("ALLOWED_ORIGINS", "")
+    for item in extra.split(","):
+        cleaned = item.strip().rstrip("/")
+        if cleaned:
+            origins.append(cleaned)
+    return list(dict.fromkeys(origins))
+
+
 app = FastAPI(title="ResumeX", version="2.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=_allowed_origins(),
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "Authorization"],
 )

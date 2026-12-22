@@ -204,7 +204,21 @@ VITE_RESUMEX_DUAL_ROADMAP=1 VITE_RESUMEX_HYBRID_ROADMAP=0 \
 - **API Health Check:** http://127.0.0.1:8022/api/health → `{"status":"ok"}`
 - **Interactive Swagger Docs:** http://127.0.0.1:8022/docs
 
-> Frontend defaults to `http://127.0.0.1:8022`. Override at startup or build time via `VITE_API_URL`. Backend CORS permits `http://localhost:5173` and `http://127.0.0.1:5173`.
+> Frontend dev mode defaults to `http://127.0.0.1:8022`; production builds default to same-origin `/api/...`. Override at startup or build time via `VITE_API_URL`. Backend CORS always permits `http://localhost:5173` and `http://127.0.0.1:5173`, plus any comma-separated origins in `ALLOWED_ORIGINS`.
+
+---
+
+## Deploy to Vercel
+
+ResumeX ships with an all-in-one Vercel configuration (`vercel.json` + `api/index.py`) that builds the React/Vite frontend and runs the FastAPI backend as a Python serverless function under the same origin (zero CORS setup needed).
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Karan7856/ResumeX)
+
+1. Go to [vercel.com/new](https://vercel.com/new) and import **`Karan7856/ResumeX`** (or click the button above).
+2. Leave **Root Directory** as the repository root — `vercel.json` configures the frontend build (`frontend/dist`) and routes `/api/*` to `api/index.py`.
+3. *(Optional)* Add `GROQ_API_KEY` under **Environment Variables** to enable Custom JD analysis and Copilot **AI Agent** mode, then click **Deploy**.
+
+> **Live vs. local data:** All 17 career roles, deterministic scoring, contextual 16-week roadmaps, Custom JD analysis, and ResumeX Copilot work live on Vercel. Private LPU placement HTML notices remain local/gitignored for privacy and are not included in public deployments.
 
 ---
 
@@ -296,6 +310,8 @@ Verified on `v2.0.0` (2026-12-22):
 
 ```text
 ResumeX/
+├── api/
+│   └── index.py                      # Vercel serverless entrypoint for FastAPI
 ├── app/
 │   ├── api.py                        # FastAPI routes, upload validation, CORS
 │   ├── profile_matching.py           # 17-role rubrics (92 criteria) & deterministic scorer
@@ -323,6 +339,7 @@ ResumeX/
 ├── ARCHITECTURE_DECISIONS.md         # Core design ADRs (ADR-01 to ADR-06)
 ├── CHANGELOG.md                      # Release history
 ├── .env.example                      # Safe environment variable template
+├── vercel.json                       # All-in-one Vercel config (Vite + FastAPI)
 └── requirements.txt                  # Pinned Python dependencies
 ```
 

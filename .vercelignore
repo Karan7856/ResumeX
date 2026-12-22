@@ -1,0 +1,15 @@
+tests/
+docs/
+scripts/
+job_descriptions/
+outputs/
+Dockerfile
+.github/
+.env
+.env.*
+.pytest_cache/
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
+*.md
+PROJECT_CONTEXT.md

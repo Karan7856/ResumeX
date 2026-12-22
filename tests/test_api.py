@@ -129,6 +129,42 @@ class AnalyzeApiTests(unittest.TestCase):
                                  "/api/placement/review/roles/{role_id}",
                                  "/api/placement/review/roles/{role_id}/evidence/{item_id}"})
 
+    def test_vercel_entrypoint_serves_health(self):
+        import importlib
+        import os
+        import sys
+        from fastapi.testclient import TestClient
+
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("RESUMEX_CONTEXTUAL_ROADMAP", None)
+            sys.modules.pop("api.index", None)
+            vercel_module = importlib.import_module("api.index")
+            self.assertEqual(os.environ.get("RESUMEX_CONTEXTUAL_ROADMAP"), "1")
+            response = TestClient(vercel_module.app).get("/api/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_allowed_origins_defaults_and_env_parsing(self):
+        with patch.dict("os.environ", {"ALLOWED_ORIGINS": ""}, clear=False):
+            self.assertEqual(
+                self.api._allowed_origins(),
+                ["http://localhost:5173", "http://127.0.0.1:5173"],
+            )
+        with patch.dict(
+            "os.environ",
+            {"ALLOWED_ORIGINS": " https://resumex.vercel.app/ , https://preview.example.com , http://localhost:5173/ , "},
+            clear=False,
+        ):
+            self.assertEqual(
+                self.api._allowed_origins(),
+                [
+                    "http://localhost:5173",
+                    "http://127.0.0.1:5173",
+                    "https://resumex.vercel.app",
+                    "https://preview.example.com",
+                ],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

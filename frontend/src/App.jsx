@@ -10,7 +10,7 @@ import {
   scoreTone, skillGroups, statusLabel, validateFile, validateForm,
 } from './analysis.js'
 
-const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8022'
+const API = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://127.0.0.1:8022' : '')).replace(/\/+$/, '')
 
 async function analyzeResume({ file, role, jobDescription, signal }) {
   const body = new FormData()
