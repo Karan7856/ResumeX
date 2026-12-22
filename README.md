@@ -2,7 +2,7 @@
 
 # ResumeX
 
-**Evidence-backed résumé intelligence, personalized career roadmaps, and a tool-calling AI Copilot — built around Lovely Professional University (LPU) campus placement drives and latest hiring trends.**
+**Evidence-backed resume intelligence, personalized career roadmaps, and a tool-calling AI Copilot — built around Lovely Professional University (LPU) campus placement drives and latest hiring trends.**
 
 [![Release](https://img.shields.io/badge/release-v2.0.0-4f46e5.svg)](CHANGELOG.md)
 [![Live Demo](https://img.shields.io/badge/live%20demo-resume--x--henna.vercel.app-111827.svg)](https://resume-x-henna.vercel.app)
@@ -21,7 +21,7 @@
 
 ## About the Project (LPU Campus Placement Focus)
 
-**ResumeX** was built specifically around **Lovely Professional University (LPU) campus placement drives** and the latest hiring trends observed across the **2025–2027 LPU placement cycle**. Rather than relying on generic black-box "ATS scores" or hallucinated LLM numbers, ResumeX combines **deterministic Python scoring** with **scoped LLM reasoning** so students can see *exactly* what evidence their résumé demonstrates, what skills campus recruiters repeatedly ask for, and what to build next.
+**ResumeX** was built specifically around **Lovely Professional University (LPU) campus placement drives** and the latest hiring trends observed across the **2025–2027 LPU placement cycle**. Rather than relying on generic black-box "ATS scores" or hallucinated LLM numbers, ResumeX combines **deterministic Python scoring** with **scoped LLM reasoning** so students can see *exactly* what evidence their resume demonstrates, what skills campus recruiters repeatedly ask for, and what to build next.
 
 In its local authorized placement workspace, ResumeX analyzes **757 deduplicated campus placement notices across 564 unique companies** (deadlines spanning **May 2025 – January 2027**). Those campus demand patterns shaped the platform's **17 career-role scorecards (92 weighted criteria)**:
 
@@ -29,20 +29,20 @@ In its local authorized placement workspace, ResumeX analyzes **757 deduplicated
 - **Data & Business:** Data Analyst / BI Analyst, Data Engineer, Data Scientist, Sales & Business Development Associate
 - **AI / ML Specialties (8 tracks):** Applied AI, Generative AI / LLM & RAG, AI Agent Engineer, NLP, Speech & Voice AI, Computer Vision, Machine Learning, and MLOps
 
-> **Privacy Note:** No raw university HTML notices, personal résumés, API keys, or SQLite review databases are included in this public repository. Instead, a compact, PII-sanitized snapshot (`app/data/campus_placement_snapshot.json.gz` — `156.4 KB`, **757 drives / 564 companies / 368 roles**, scrubbed of emails, phone numbers, URLs, drive codes, and `.htm` paths) is bundled so public clones and the live Vercel deployment work out of the box across all 17 career roles, dual roadmaps, Copilot, and Placement insights.
+> **Privacy Note:** No raw university HTML notices, personal resumes, API keys, or SQLite review databases are included in this public repository. Instead, a compact, PII-sanitized snapshot (`app/data/campus_placement_snapshot.json.gz` — `156.4 KB`, **757 drives / 564 companies / 368 roles**, scrubbed of emails, phone numbers, URLs, drive codes, and `.htm` paths) is bundled so public clones and the live Vercel deployment work out of the box across all 17 career roles, dual roadmaps, Copilot, and Placement insights.
 
 ---
 
 ## Key Features
 
-- **Evidence-Backed Résumé Analysis (100% Local)** — Upload a PDF or DOCX résumé (up to 10 MB) and score it locally against 17 career roles with zero API calls. Every criterion is classified as **Demonstrated** (`1.0×` weight), **Mentioned only** (`0.5×` weight), or **Not found in résumé** (`0×` — *never* labeled as "candidate lacks skill").
+- **Evidence-Backed Resume Analysis (100% Local)** — Upload a PDF or DOCX resume (up to 10 MB) and score it locally against 17 career roles with zero API calls. Every criterion is classified as **Demonstrated** (`1.0×` weight), **Mentioned only** (`0.5×` weight), or **Not found in resume** (`0×` — *never* labeled as "candidate lacks skill").
 - **ResumeX Career Copilot (Bounded Tool-Calling AI Agent)** — Slide-over chat assistant powered by **7 read-only deterministic Python tools** (`list_career_roles`, `compare_all_roles`, `inspect_role_evidence`, `simulate_score_upgrade`, `get_study_and_project_plan`, `generate_interview_prep_context`, and `query_campus_placements`). Includes:
   - Bounded Groq tool-calling loop (`MAX_AGENT_STEPS = 4`, `MAX_TOOL_CALLS = 6`)
   - Automatic PII redaction (names, emails, phones including `+CC XXXXX XXXXX`, URLs) & prompt-injection boundaries
   - **100% offline "Local tools" toggle** (zero LLM calls, identical deterministic tools)
   - XSS-safe Markdown table rendering, collapsible **Tools used** execution traces, desktop expand toggle, and mobile full-screen sheet
-- **Dual Career Roadmaps, Adaptive Checks & PDF Export** — Switch between the gap-first **Normal Roadmap** and the editable **Detailed Personalized Roadmap** (1–40 h/week, up to 16 weeks with explicit overflow reporting), complete with project-reuse recommendations, diagnostic skill checks, completion checklists, and browser-generated `pdfmake` PDF exports. Personalizing study preferences never mutates the résumé score.
-- **Custom Job Description Analysis** — Paste any role title and JD. Groq extracts structured requirements once (`JobD`) and résumé facts (`Resume`), Python computes the deterministic match score, and gap-validated advice falls back to deterministic rules if the LLM is unavailable.
+- **Dual Career Roadmaps, Adaptive Checks & PDF Export** — Switch between the gap-first **Normal Roadmap** and the editable **Detailed Personalized Roadmap** (1–40 h/week, up to 16 weeks with explicit overflow reporting), complete with project-reuse recommendations, diagnostic skill checks, completion checklists, and browser-generated `pdfmake` PDF exports. Personalizing study preferences never mutates the resume score.
+- **Custom Job Description Analysis** — Paste any role title and JD. Groq extracts structured requirements once (`JobD`) and resume facts (`Resume`), Python computes the deterministic match score, and gap-validated advice falls back to deterministic rules if the LLM is unavailable.
 - **LPU Campus Placement Package & Role Explorer** — Works out of the box via the bundled PII-sanitized LPU snapshot (or live local HTML notices). Filter **757 campus drives across 564 unique companies** by preset LPA chips (`5+`, `8+`, `10+`, `15+`, `20+ LPA`), custom minimum LPA, **Role filter** (`SDE`, `Data Analyst`, `AI/ML`, `Backend`, etc.), **Company search** (including 10 Indian recruiter acronym groups: `TCS`, `CTS`, `PwC`, `EY`, `L&T`, `HCL`, `JPMC`, `GS`, `MMT`, `IBM`), and **Highest / Lowest CTC sort**, plus browse **368 campus job titles** across the top 10 role families. Guards against fixed/variable breakups and monthly `lacs per month` stipends, deduplicates re-saved notices semantically, and reports both unique companies and total drives.
 
 ---
@@ -233,17 +233,17 @@ ResumeX ships with an all-in-one Vercel configuration (`vercel.json` + `api/inde
 |---|---|
 | `GET /api/health` | Health check returning `{"status": "ok"}` |
 | `GET /api/placement/skill-profiles` | List all 17 career roles, weighted criteria, and roadmaps |
-| `POST /api/placement/skill-profiles/{profile_id}/analyze` | Score a PDF/DOCX résumé locally for a career role and return contextual roadmap data |
+| `POST /api/placement/skill-profiles/{profile_id}/analyze` | Score a PDF/DOCX resume locally for a career role and return contextual roadmap data |
 | `POST /api/copilot/chat` | Stateless Career Copilot agent (`message`, optional `resume`, `active_role_id`, `history`, `custom_jd_summary`, `use_llm`) |
 | `POST /api/analyze` | Custom JD analysis (`resume`, `role`, `job_description`) via single-pass Groq extraction + deterministic scoring |
 | `GET /api/placement/stats` | Query campus placement package/role statistics (`min_lpa`, `max_lpa`, `strict_above`, `role`, `company`, `min_stipend`, `sort_by`, `limit`); reads local notices or falls back to bundled sanitized snapshot |
 | `GET /api/placement/discovered-roles` | Browse job titles, top 10 role families, and companies from local HTML notices or bundled sanitized snapshot |
 | `GET /api/placement/target-roles` | Eligible target categories, reviewed checklists, and coverage |
-| `POST /api/placement/target-roles/{target_id}/analyze` | Score résumé against a reviewed target-role checklist (`resume`, `checklist_version`) |
+| `POST /api/placement/target-roles/{target_id}/analyze` | Score resume against a reviewed target-role checklist (`resume`, `checklist_version`) |
 | `GET /api/placement/roles` | Browse reviewed placement families and postings |
 | `GET /api/placement/reviewed-roles` | List postings eligible for reviewed scoring |
 | `GET /api/placement/roles/{role_id}` | Evidence, readiness, and current checklist version |
-| `POST /api/placement/roles/{role_id}/analyze` | Score résumé against a specific reviewed posting (`resume`, `checklist_version`) |
+| `POST /api/placement/roles/{role_id}/analyze` | Score resume against a specific reviewed posting (`resume`, `checklist_version`) |
 
 ### Quick `curl` Examples
 
@@ -285,7 +285,7 @@ For **human-reviewed single-posting checklist scoring**, local reviewer administ
 | `job_descriptions/portal_extra/` | Optional additional downloaded HTML notices (auto-merged & semantically deduplicated by `app/placement_stats.py`) |
 | `outputs/placement_review/approval-ledger-v1.sqlite3` | Local human approval ledger |
 
-Without these private Phase-F custodian files, only the reviewed checklist endpoints (`/api/placement/target-roles`, `/api/placement/roles/{id}/analyze`) return `503` while Résumé analysis, Roadmaps, Custom JD, Placement insights, and Copilot continue working normally. For local reviewer administration, see [docs/placement-evidence-review.md](docs/placement-evidence-review.md).
+Without these private Phase-F custodian files, only the reviewed checklist endpoints (`/api/placement/target-roles`, `/api/placement/roles/{id}/analyze`) return `503` while Resume analysis, Roadmaps, Custom JD, Placement insights, and Copilot continue working normally. For local reviewer administration, see [docs/placement-evidence-review.md](docs/placement-evidence-review.md).
 
 ---
 
