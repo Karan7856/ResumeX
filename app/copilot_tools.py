@@ -2,7 +2,7 @@
 
 Design principles:
 - ADR-01: Every numeric score, delta, and ranking comes from deterministic Python code.
-- ADR-02: Missing text is reported as "not found in résumé", never as proof the
+- ADR-02: Missing text is reported as "not found in resume", never as proof the
   candidate lacks a skill. Project citations stay scoped to validated SourceBlocks.
 - ADR-04: PII (name, email, phone, URLs, personal-field lines) is redacted before
   excerpts leave this module for the LLM.
@@ -35,7 +35,7 @@ ROLE_LABELS.update({f"ai-ml:{spec[0]}": spec[1] for spec in SPECIALTIES})
 TOOL_LABELS: dict[str, str] = {
     "list_career_roles": "Checked role rubrics",
     "compare_all_roles": "Compared all 17 roles",
-    "inspect_role_evidence": "Inspected résumé evidence",
+    "inspect_role_evidence": "Inspected resume evidence",
     "simulate_score_upgrade": "Simulated what-if score",
     "get_study_and_project_plan": "Planned study & project priorities",
     "generate_interview_prep_context": "Prepared grounded interview probes",
@@ -45,13 +45,13 @@ TOOL_LABELS: dict[str, str] = {
 EPISTEMIC_LABELS: dict[str, str] = {
     "applied": "Demonstrated (full credit)",
     "listed": "Mentioned only (half credit)",
-    "missing": "Not found in résumé (0 credit — does not mean you lack the skill)",
+    "missing": "Not found in resume (0 credit — does not mean you lack the skill)",
 }
 
 MAX_EXCERPT_CHARS = 280
 NO_RESUME_ERROR = {
     "error": "no_resume_uploaded",
-    "hint": "Upload a PDF or DOCX résumé to run personalized analysis.",
+    "hint": "Upload a PDF or DOCX resume to run personalized analysis.",
 }
 
 
@@ -101,7 +101,7 @@ def _safe_excerpt(text: str | None, candidate_name: str | None, limit: int = MAX
 
 @dataclass
 class CopilotContext:
-    """In-memory, single-request context holding optional résumé bytes and caches."""
+    """In-memory, single-request context holding optional resume bytes and caches."""
 
     resume_text: str | None = None
     resume_bytes: bytes | None = None
@@ -205,14 +205,14 @@ def _clamp_int(value: Any, default: int, low: int, high: int) -> int:
 
 def _upgrade_hint(status: str, label: str) -> str:
     if status == "applied":
-        return "Already demonstrated with full credit in your résumé."
+        return "Already demonstrated with full credit in your resume."
     if status == "listed":
         return (
             f"'{label}' is currently mentioned only (half credit). If you actually used it, describe the concrete "
             "action, tool/artifact, and outcome in a project or experience bullet."
         )
     return (
-        f"'{label}' was not found in your résumé text (this does not mean you lack the skill). "
+        f"'{label}' was not found in your resume text (this does not mean you lack the skill). "
         "If you have hands-on experience with it, add an action-oriented bullet showing how you applied it."
     )
 
@@ -456,7 +456,7 @@ def simulate_score_upgrade(
     simulated_score = round(sum(simulated_points.values()), 1)
     return {
         "preview_only": True,
-        "note": "Hypothetical what-if preview only; does not change your official résumé score.",
+        "note": "Hypothetical what-if preview only; does not change your official resume score.",
         "role_id": target,
         "label": ROLE_LABELS.get(target, target),
         "current_score": current_score,
@@ -548,7 +548,7 @@ def generate_interview_prep_context(
     role_id: str | None = None,
     focus: str = "mixed",
 ) -> dict[str, Any]:
-    """Build grounded interview probe targets from verified résumé excerpts."""
+    """Build grounded interview probe targets from verified resume excerpts."""
     if not ctx.has_resume:
         return dict(NO_RESUME_ERROR)
     target, err = _resolve_role_id(ctx, role_id)
@@ -592,7 +592,7 @@ def generate_interview_prep_context(
                 "criterion_id": c["id"],
                 "topic": c["label"],
                 "excerpt": None,
-                "angle": "Review core fundamentals and prepare an honest answer since this skill is not shown in the résumé.",
+                "angle": "Review core fundamentals and prepare an honest answer since this skill is not shown in the resume.",
             })
 
     return {
@@ -600,7 +600,7 @@ def generate_interview_prep_context(
         "label": ROLE_LABELS.get(target, target),
         "focus": normalized_focus,
         "grounding_rule": (
-            "Only ask project deep-dives about the listed verbatim résumé excerpts; "
+            "Only ask project deep-dives about the listed verbatim resume excerpts; "
             "never assume unstated experience."
         ),
         "probe_targets": probe_targets,
@@ -629,7 +629,7 @@ def query_campus_placements(
     limit: int = 15,
 ) -> dict[str, Any]:
     """Query local campus placement notices by package (LPA/stipend) and role."""
-    del ctx  # Works with or without an uploaded résumé.
+    del ctx  # Works with or without an uploaded resume.
     return query_placement_stats(
         min_lpa=_optional_float(min_lpa),
         max_lpa=_optional_float(max_lpa),
@@ -651,7 +651,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "name": "list_career_roles",
             "description": (
                 "List all 17 built-in ResumeX career roles, or pass role_id to inspect one role's "
-                "100-point rubric weights and roadmap stages. Works without an uploaded résumé."
+                "100-point rubric weights and roadmap stages. Works without an uploaded resume."
             ),
             "parameters": {
                 "type": "object",
@@ -670,7 +670,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "function": {
             "name": "compare_all_roles",
             "description": (
-                "Deterministically score the uploaded résumé across all 17 career roles and rank "
+                "Deterministically score the uploaded resume across all 17 career roles and rank "
                 "the best fits along with top missing criteria and points needed to reach 80."
             ),
             "parameters": {
@@ -691,7 +691,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "name": "inspect_role_evidence",
             "description": (
                 "Inspect deterministic criterion-level score, demonstrated/mentioned/missing status, "
-                "redacted résumé excerpts, detected projects, and planned/uncertain notes for a role."
+                "redacted resume excerpts, detected projects, and planned/uncertain notes for a role."
             ),
             "parameters": {
                 "type": "object",
@@ -748,7 +748,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "name": "get_study_and_project_plan",
             "description": (
                 "Return prerequisite-ordered gap topics from the role roadmap, highest-weight missing "
-                "criteria, and reusable portfolio project opportunities from the résumé."
+                "criteria, and reusable portfolio project opportunities from the resume."
             ),
             "parameters": {
                 "type": "object",
@@ -799,7 +799,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "Query local university placement notices by package threshold (LPA), monthly internship stipend, "
                 "role title/family (e.g. 'SDE', 'Data Analyst', 'AI/ML', 'Backend', 'QA'), or company name. "
                 "Returns exact unique company counts, total drive counts, package summary stats, and matching notices. "
-                "Works without an uploaded résumé."
+                "Works without an uploaded resume."
             ),
             "parameters": {
                 "type": "object",

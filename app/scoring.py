@@ -1,4 +1,4 @@
-"""Deterministic scoring for structured job requirements and résumé evidence.
+"""Deterministic scoring for structured job requirements and resume evidence.
 
 Rubric: each unique required skill, preferred skill, education requirement, and
 stated minimum-experience requirement is one equal-weight criterion. A criterion
@@ -7,7 +7,7 @@ and education criteria without evidence remain unconfirmed rather than unmet;
 they receive no score point and reduce evidence coverage. Equal item weights
 avoid inventing unsupported priorities between requirement categories.
 Responsibilities remain qualitative because the current models do not map
-them to criterion-level résumé evidence.
+them to criterion-level resume evidence.
 """
 
 from dataclasses import dataclass
@@ -72,7 +72,7 @@ def _skill_match(requirement: str, candidate_skills: list[str], narratives: list
             canonical_skill=get_canonical_skill(requirement_key),
             match_method=method,
             reason=("Normalized spellings are identical." if method == "exact" else
-                    f"The résumé spelling is a configured alias for {get_canonical_skill(requirement_key)}."),
+                    f"The resume spelling is a configured alias for {get_canonical_skill(requirement_key)}."),
         )
     for narrative in narratives:
         for alias in aliases_for_skill(requirement_key):
@@ -87,7 +87,7 @@ def _skill_match(requirement: str, candidate_skills: list[str], narratives: list
                     resume_evidence=evidence,
                     canonical_skill=get_canonical_skill(requirement_key),
                     match_method=method,
-                    reason="Direct skill mention found in résumé narrative.",
+                    reason="Direct skill mention found in resume narrative.",
                     evidence_source="narrative",
                 )
     return None

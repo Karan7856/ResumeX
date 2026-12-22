@@ -122,7 +122,7 @@ export default function App() {
       <div className="brand"><span className="brand-mark"><FileSearch size={21} aria-hidden="true"/></span><span>Resume<span className="brand-x">X</span></span></div>
       <div className="topbar-controls">
         <nav className="placement-mode" aria-label="ResumeX mode">
-          <button type="button" className="ghost" aria-pressed={mode === 'placement'} onClick={() => selectMode('placement')}><Target size={16} aria-hidden="true"/> Résumé analysis</button>
+          <button type="button" className="ghost" aria-pressed={mode === 'placement'} onClick={() => selectMode('placement')}><Target size={16} aria-hidden="true"/> Resume analysis</button>
           <button type="button" className="ghost" aria-pressed={mode === 'manual'} onClick={() => selectMode('manual')}><FileText size={16} aria-hidden="true"/> Custom JD</button>
           <button type="button" className="ghost" aria-pressed={mode === 'jd-roles'} onClick={() => selectMode('jd-roles')}><BriefcaseBusiness size={16} aria-hidden="true"/> Placement insights</button>
         </nav>
@@ -141,9 +141,9 @@ export default function App() {
     <div hidden={mode !== 'placement'}><PlacementPicker api={API} onContextChange={handlePickerContext} /></div>
     {mode === 'jd-roles' && <PlacementRoleBrowser api={API} />}
     <main className="layout manual-layout" hidden={mode !== 'manual'}>
-      <header className="match-intro workspace-intro"><span className="hero-eyebrow">Single-Pass Extraction · Deterministic Match</span><h1>Custom JD analysis</h1><p>Compare your résumé with the requirements of a specific job posting.</p></header>
+      <header className="match-intro workspace-intro"><span className="hero-eyebrow">Single-Pass Extraction · Deterministic Match</span><h1>Custom JD analysis</h1><p>Compare your resume with the requirements of a specific job posting.</p></header>
       <form className="card input-card" onSubmit={submit}>
-        <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><h2>Résumé and job description</h2></div>
+        <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><h2>Resume and job description</h2></div>
         <UploadField file={file} onFile={choose}/>
         <label className="field">Target job role
           <input value={role} onChange={e => { invalidate(); setRole(e.target.value) }} placeholder="e.g. Backend Developer" maxLength={120} />
@@ -154,7 +154,7 @@ export default function App() {
           <small className="muted">{jobDescription.trim().length.toLocaleString()} characters</small>
         </label>
         {error && <div className="alert" role="alert"><AlertCircle size={16}/><span>{error}</span><button type="button" onClick={() => setError('')} aria-label="Dismiss"><X size={14}/></button></div>}
-        <button className="primary" disabled={busy}>{busy ? <><span className="spinner"/> Analyzing… this can take up to a minute</> : <>Analyze résumé <ArrowRight size={16}/></>}</button>
+        <button className="primary" disabled={busy}>{busy ? <><span className="spinner"/> Analyzing… this can take up to a minute</> : <>Analyze resume <ArrowRight size={16}/></>}</button>
         <p className="privacy"><ShieldCheck size={15}/> This workflow sends extracted text to Groq for analysis.</p>
       </form>
       <section className="results" aria-label="Custom JD results" aria-busy={busy} aria-live="polite" tabIndex={-1} ref={resultsPanel}>
@@ -173,8 +173,8 @@ export default function App() {
 
 function EmptyState({ busy }) {
   return <div className="card empty">
-    {busy ? <><span className="spinner large"/><h2>Analyzing your résumé</h2><p className="muted">Reading the résumé, extracting the job requirements once, matching evidence and preparing advice.</p></>
-      : <><Target size={28}/><h2>Your results will appear here</h2><p className="muted">You’ll get an explainable match score, matched and missing skills, your résumé’s strengths and specific next steps.</p></>}
+    {busy ? <><span className="spinner large"/><h2>Analyzing your resume</h2><p className="muted">Reading the resume, extracting the job requirements once, matching evidence and preparing advice.</p></>
+      : <><Target size={28}/><h2>Your results will appear here</h2><p className="muted">You’ll get an explainable match score, matched and missing skills, your resume’s strengths and specific next steps.</p></>}
   </div>
 }
 
@@ -220,7 +220,7 @@ function Results({ result, onReset }) {
       <h3>Skill gaps to address</h3>
       <div className="gap-list">{result.skill_gaps.map(gap => <div className="gap" key={gap.skill}>
         <div className="gap-head"><b>{gap.skill}</b><span className={`pill ${gap.status === 'partial' ? 'moderate' : 'low'}`}>{statusLabel(gap.status)}</span><span className="pill neutral">{gap.importance}</span></div>
-        <dl><dt>Job requires</dt><dd>{gap.job_requires}</dd><dt>Your résumé shows</dt><dd>{gap.resume_shows}</dd><dt>What to do</dt><dd>{gap.recommendation}</dd></dl>
+        <dl><dt>Job requires</dt><dd>{gap.job_requires}</dd><dt>Your resume shows</dt><dd>{gap.resume_shows}</dd><dt>What to do</dt><dd>{gap.recommendation}</dd></dl>
       </div>)}</div>
     </div>}
 
@@ -230,7 +230,7 @@ function Results({ result, onReset }) {
     </div>}
 
     {evidenceSections(result).length > 0 && <div className="card">
-      <h3>Relevant evidence from your résumé</h3>
+      <h3>Relevant evidence from your resume</h3>
       {evidenceSections(result).map(section => <div className="evidence" key={section.key}>
         <h4>{section.title}</h4>
         {section.items.map((item, i) => <div className="evidence-item" key={`${section.key}-${i}`}>

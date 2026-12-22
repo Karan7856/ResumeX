@@ -1,4 +1,4 @@
-"""Run the universal scheduler against 85 deterministic résumé fixtures."""
+"""Run the universal scheduler against 85 deterministic resume fixtures."""
 import json
 from pathlib import Path
 import subprocess

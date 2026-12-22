@@ -298,7 +298,7 @@ export default function CopilotDrawer({ api, open, onClose, context, onAttachFil
           ) : (
             <label className="copilot-attach">
               <Paperclip size={13} aria-hidden="true" />
-              <span>Attach résumé (PDF/DOCX)</span>
+              <span>Attach resume (PDF/DOCX)</span>
               <input type="file" accept=".pdf,.docx" onChange={handleAttach} />
             </label>
           )}

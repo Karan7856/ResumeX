@@ -30,7 +30,7 @@ const result = {
 }
 
 test('file and form validation', () => {
-  assert.equal(validateFile(null), 'Choose your résumé (PDF or DOCX).')
+  assert.equal(validateFile(null), 'Choose your resume (PDF or DOCX).')
   assert.equal(validateFile(file('cv.png')), 'Choose a PDF or DOCX file.')
   assert.equal(validateFile(file('cv.pdf', 11 * 1024 * 1024)), 'The file must be 10 MB or smaller.')
   assert.equal(validateFile(file('cv.docx', 0)), 'The selected file is empty.')
@@ -55,17 +55,17 @@ test('breakdown rows show earned of possible with a percentage', () => {
 test('skill groups distinguish matched, partial, not found and preferred', () => {
   const groups = skillGroups(result)
   assert.deepEqual(groups.map(g => [g.key, g.items.length]), [['matched', 1], ['partially_matched', 1], ['missing', 1], ['preferred', 1]])
-  assert.equal(groups[2].title, 'Not found in résumé')
+  assert.equal(groups[2].title, 'Not found in resume')
   assert.equal(evidenceDetail(result.skills.partially_matched[0]), 'Only mentioned in a description: Docker')
-  assert.equal(evidenceDetail(result.skills.missing[0]), 'No evidence found in the résumé text')
-  assert.equal(statusLabel('not_found'), 'Not found in résumé')
+  assert.equal(evidenceDetail(result.skills.missing[0]), 'No evidence found in the resume text')
+  assert.equal(statusLabel('not_found'), 'Not found in resume')
   assert.equal(skillGroups({ skills: {} })[0].items.length, 0)
 })
 
 test('experience line, evidence and recommendation sections', () => {
-  assert.equal(experienceLine(result.experience), 'Requires 2+ years · 3 years in the résumé · Met')
+  assert.equal(experienceLine(result.experience), 'Requires 2+ years · 3 years in the resume · Met')
   assert.equal(experienceLine({ required_years: null }), '')
-  assert.equal(experienceLine({ required_years: 3, resume_years: null, status: 'not_found' }), 'Requires 3+ years · not stated in the résumé · Not found in résumé')
+  assert.equal(experienceLine({ required_years: 3, resume_years: null, status: 'not_found' }), 'Requires 3+ years · not stated in the resume · Not found in resume')
   assert.deepEqual(evidenceSections(result).map(s => s.key), ['experience', 'education'])
   assert.equal(evidenceSections(result)[1].items[0].meta, 'Matches the requirement')
   assert.deepEqual(recommendationSections(result).map(s => s.key), ['learning_priorities', 'resume_section_improvements'])

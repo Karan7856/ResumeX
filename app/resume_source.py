@@ -112,7 +112,7 @@ def _locations(content, suffix):
                             for line in paragraph.text.split("\n"):
                                 yield line, None, number, cell._tc
     else:
-        raise ValueError("Unsupported résumé source format")
+        raise ValueError("Unsupported resume source format")
 
 
 def _blocks(locations):
@@ -195,5 +195,5 @@ def extract_source_blocks(content: bytes, suffix: str) -> tuple[SourceBlock, ...
 
 
 def source_blocks_from_text(text: str) -> tuple[SourceBlock, ...]:
-    """Reuse source section and entry rules for already extracted résumé text."""
+    """Reuse source section and entry rules for already extracted resume text."""
     return _blocks((line, None, index, None) for index, line in enumerate(text.splitlines(), 1))

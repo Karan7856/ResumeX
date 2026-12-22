@@ -76,22 +76,22 @@ export function starterPrompts({ hasResume = false, mode = 'placement', roleLabe
       'How many companies came with a package above 10 LPA?',
       'How many companies came for Data Analyst roles?',
       'What skills carry the most weight for Backend Developer?',
-      'What makes a résumé bullet earn full credit instead of half credit?',
+      'What makes a resume bullet earn full credit instead of half credit?',
     ]
   }
   if (mode === 'manual') {
     return [
-      'Compare my résumé across all 17 built-in roles too.',
+      'Compare my resume across all 17 built-in roles too.',
       'How can I honestly strengthen my partial skill matches?',
-      'Give me mock interview questions based on my résumé and gaps.',
+      'Give me mock interview questions based on my resume and gaps.',
       'What study plan should I follow first?',
     ]
   }
   return [
-    'Which of the 17 career roles fits my résumé best?',
+    'Which of the 17 career roles fits my resume best?',
     `Why did I get my current ${roleLabel || 'role'} score?`,
     'Simulate fixing my top 2 gaps — how much would my score jump?',
-    'Give me mock interview questions grounded in my résumé projects.',
+    'Give me mock interview questions grounded in my resume projects.',
   ]
 }
 

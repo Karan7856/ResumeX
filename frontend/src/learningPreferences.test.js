@@ -19,7 +19,7 @@ test('recommendations distinguish database mentions from applied SQL and unsuppo
   }
 })
 
-test('preferences change content, not résumé evidence or the normal baseline', () => {
+test('preferences change content, not resume evidence or the normal baseline', () => {
   const run = overrides => schedulePreparation(modules, [python, api], overrides, 1, learning)
   const normal = run({})
   const full = run({ 'python/python': preference('learn'), 'apis/http': preference('learn') })

@@ -254,7 +254,7 @@ class CopilotAgentTests(unittest.TestCase):
         ctx = _backend_ctx()
         fake = ScriptedGroqClient([])
         result = copilot_agent.run_copilot_agent(
-            "Compare all roles for my résumé",
+            "Compare all roles for my resume",
             ctx,
             use_llm=False,
             client=fake,
@@ -286,7 +286,7 @@ class CopilotAgentTests(unittest.TestCase):
             _make_response(content="Summary complete."),
         ])
         copilot_agent.run_copilot_agent(
-            "Please review my résumé priya.sharma@example.com and +91 98765 43210",
+            "Please review my resume priya.sharma@example.com and +91 98765 43210",
             ctx,
             history=[{"role": "user", "content": "My profile is https://github.com/priya-dev"}],
             use_llm=True,
@@ -299,7 +299,7 @@ class CopilotAgentTests(unittest.TestCase):
         self.assertNotIn("Priya Sharma", all_sent)
 
     def test_placement_query_works_locally_and_via_agent_tool(self):
-        ctx = copilot_tools.CopilotContext()  # No résumé attached.
+        ctx = copilot_tools.CopilotContext()  # No resume attached.
         fake_stats = {
             "available": True,
             "filters_applied": {"min_lpa": 10.0, "max_lpa": None, "strict_above": True, "role": None, "company": None, "min_stipend": None},

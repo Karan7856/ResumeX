@@ -29,7 +29,7 @@ export default function LearningPreferenceForm({ role, topics, recommendations, 
   return <form className="learning-preferences" aria-label="Learning preferences" onSubmit={event => { event.preventDefault(); if (valid) onGenerate() }}>
     <h3>Learning preferences</h3>
     <p className="muted small">{role}</p>
-    <p>Start with the résumé-based recommendations or adjust any topic. Your choices change preparation hours and leave your résumé score unchanged.</p>
+    <p>Start with the resume-based recommendations or adjust any topic. Your choices change preparation hours and leave your resume score unchanged.</p>
     <div className="plan-progress"><label htmlFor="preference-progress">Preferences customized <span>{reviewed}/{topics.length} topics</span></label><progress id="preference-progress" max={topics.length || 1} value={reviewed}/></div>
     <div className="preferences-controls">
       <label className="field">Available study hours per week
@@ -64,7 +64,7 @@ export default function LearningPreferenceForm({ role, topics, recommendations, 
         {group.map(topic => <label className="field preference-topic" key={topic.id}>
           {topic.title}
           <span className="muted small">Recommended · {preferenceLabels[recommendations[topic.id]]}. {recommendationReason(topic, technologies)}</span>
-          {topic.evidence && <span className="muted small">Résumé evidence · {topic.evidence}</span>}
+          {topic.evidence && <span className="muted small">Resume evidence · {topic.evidence}</span>}
           <select aria-label={`Preference for ${topic.title}`} value={draft.overrides[topic.id] ?? recommendations[topic.id]}
             onChange={event => choose([topic], event.target.value)}><Choices /></select>
           <span className="muted small">{Object.hasOwn(draft.overrides, topic.id) ? 'Selected by you' : 'Using the recommendation'}</span>

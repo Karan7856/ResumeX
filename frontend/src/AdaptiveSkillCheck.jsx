@@ -21,7 +21,7 @@ export default function AdaptiveSkillCheck({ cards, selected, onApply, onCancel 
 
   return <form className="match-sources" aria-label="Personalize your roadmap" onSubmit={apply}>
     <h3>Personalize your roadmap</h3>
-    <p>Allow about 3–5 minutes. Answers can adjust your study plan. Your résumé score stays the same.</p>
+    <p>Allow about 3–5 minutes. Answers can adjust your study plan. Your resume score stays the same.</p>
     {cards.map(card => <fieldset key={card.id} className="match-sources">
       <legend>{card.title}</legend>
       {!skipped[card.id] && <>

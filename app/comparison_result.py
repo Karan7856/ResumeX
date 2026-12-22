@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class SkillMatchDetail(BaseModel):
-    """Auditable direct or configured-alias résumé skill match."""
+    """Auditable direct or configured-alias resume skill match."""
 
     required_skill: str
     resume_evidence: str

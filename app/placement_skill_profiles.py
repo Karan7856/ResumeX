@@ -1,4 +1,4 @@
-"""Ten résumé target roles with placement evidence and primary online references."""
+"""Ten resume target roles with placement evidence and primary online references."""
 
 import re
 

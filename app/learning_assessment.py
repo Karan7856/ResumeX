@@ -1,4 +1,4 @@
-"""Learning diagnostics from résumé evidence, independent of scored criteria."""
+"""Learning diagnostics from resume evidence, independent of scored criteria."""
 
 import re
 

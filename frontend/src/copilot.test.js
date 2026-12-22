@@ -14,7 +14,7 @@ import {
 test('validateCopilotMessage rejects empty and oversized messages', () => {
   assert.equal(validateCopilotMessage('   '), 'Enter a question for ResumeX Copilot.')
   assert.match(validateCopilotMessage('x'.repeat(MAX_MESSAGE_CHARS + 1)), /too long/)
-  assert.equal(validateCopilotMessage('Which role fits my résumé best?'), '')
+  assert.equal(validateCopilotMessage('Which role fits my resume best?'), '')
 })
 
 test('summarizeCustomJdResult keeps compact fields only', () => {

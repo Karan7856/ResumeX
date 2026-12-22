@@ -1,4 +1,4 @@
-"""ResumeX API: analyze one résumé against a target role and job description.
+"""ResumeX API: analyze one resume against a target role and job description.
 
 The API is stateless. Uploaded files are read in memory for a single request and
 never stored; nothing about one analysis is available to another request.
@@ -383,16 +383,16 @@ def placement_review_export(reviewer: str = Depends(require_reviewer)):
 async def _read_upload(resume: UploadFile) -> tuple[bytes, str]:
     suffix = Path(resume.filename or "").suffix.lower()
     if suffix not in ALLOWED_FILES:
-        raise HTTPException(415, "Upload a PDF or DOCX résumé.")
+        raise HTTPException(415, "Upload a PDF or DOCX resume.")
     signature, mime_types = ALLOWED_FILES[suffix]
     content_type = (resume.content_type or "").split(";")[0].strip().lower()
     if content_type and content_type not in mime_types:
-        raise HTTPException(415, "The file type does not match a PDF or DOCX résumé.")
+        raise HTTPException(415, "The file type does not match a PDF or DOCX resume.")
     content = await resume.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(413, "The résumé exceeds the 10 MB upload limit.")
+        raise HTTPException(413, "The resume exceeds the 10 MB upload limit.")
     if not content.startswith(signature):
-        raise HTTPException(415, "The file contents do not match the selected résumé type.")
+        raise HTTPException(415, "The file contents do not match the selected resume type.")
     return content, suffix
 
 
@@ -402,7 +402,7 @@ async def analyze_resume(
     role: str = Form(..., max_length=analysis.MAX_ROLE_CHARS * 2),
     job_description: str = Form(..., max_length=analysis.MAX_JD_CHARS * 2),
 ):
-    """Résumé + target role + job description -> score, skill gaps and advice."""
+    """Resume + target role + job description -> score, skill gaps and advice."""
     content, suffix = await _read_upload(resume)
     try:
         return await run_in_threadpool(analysis.analyze, content, suffix, role, job_description)
@@ -410,7 +410,7 @@ async def analyze_resume(
         logger.info("Analysis stopped: %s", error.category)
         raise HTTPException(error.status_code, error.message) from None
     except Exception as error:
-        # Never echo exception text: it may contain file paths or résumé content.
+        # Never echo exception text: it may contain file paths or resume content.
         logger.error("Analysis failed unexpectedly: %s", type(error).__name__)
         raise HTTPException(500, "The analysis failed unexpectedly. Please try again.") from None
 

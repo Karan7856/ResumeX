@@ -368,5 +368,5 @@ def run_contextual_shadow(role_id, content, suffix):
             metrics.input_tokens, metrics.output_tokens, metrics.latency_ms,
         )
     except Exception as error:
-        # Shadow errors cannot alter the legacy response or disclose résumé text.
+        # Shadow errors cannot alter the legacy response or disclose resume text.
         logger.warning("Contextual shadow unavailable: %s", type(error).__name__)

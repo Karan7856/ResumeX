@@ -20,7 +20,7 @@ export default function CareerRoadmap({ profile, result }) {
     <section className="match-roadmap"><h3>Your skill roadmap</h3>
       {learning ? <p>Essential stages and portfolio project · {learning.hours} h remaining · {learning.weeks} weeks at 12 h/week.{learning.shortfall > 0 && ` ${learning.shortfall} h beyond week 16.`}</p> : <p>Essential stages and portfolio project · {estimate(plan.essentialHours)} · {weeklyPace(plan.essentialHours, 5)} at 5 hours/week or {weeklyPace(plan.essentialHours, 10)} at 10 hours/week.</p>}
       <p className="muted small">Curated practice plan. Estimates include building and testing. Essential stages form the core path, recommended stages extend it, and optional stages add depth. University notices are in Placement evidence and reading.</p>
-      <p className="muted small">Green · demonstrated in context. Amber · mentioned. Gray · no matching résumé evidence.</p>
+      <p className="muted small">Green · demonstrated in context. Amber · mentioned. Gray · no matching resume evidence.</p>
       {result && <p>{skills.filter(s => s.status === 'applied').length} of {skills.length} learning competencies demonstrated.</p>}
       <ol>{stages.map(stage => {
         const remaining = unmet(stage)
@@ -48,7 +48,7 @@ export default function CareerRoadmap({ profile, result }) {
             {result && <p><b>Your practice focus</b> · {remaining.length
               ? remaining.some(skill => skill.status === 'listed')
                 ? 'Turn mentioned skills into a working example. Use the remaining topics shown above as your checklist.'
-                : 'Start with the topics that have no résumé evidence. Use the mini-project to demonstrate them.'
+                : 'Start with the topics that have no resume evidence. Use the mini-project to demonstrate them.'
               : 'Try the completion check using your existing work. Advance if you can reproduce the result.'}</p>}
             <p><b>Practice exercise</b> · Use {practiceSkill} in one small example. Predict the result, run or rehearse it, then record one input or condition that changes the outcome.</p>
             <p><b>Mini-project</b> · {build}</p>
@@ -63,7 +63,7 @@ export default function CareerRoadmap({ profile, result }) {
         <p><b>Why start here?</b> {first.label} is the highest-priority available stage with incomplete evidence and no outstanding prerequisite.</p>
         {foundations.length > 0 && <p><b>Foundations to strengthen</b> · {foundations.map(s => s.label).join(', ')}</p>}
         <p><b>Mini-project</b> · {exerciseFor(profile.id, first.id)}</p></> : <p>All learning competencies have supporting examples. Reproduce one project and document a case where it failed.</p>}
-      <p><b>Résumé update</b> · Once the work is complete, describe your contribution, the tool you used, and how you checked the result.</p>
+      <p><b>Resume update</b> · Once the work is complete, describe your contribution, the tool you used, and how you checked the result.</p>
     </section>}
   </>
 }

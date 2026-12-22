@@ -41,7 +41,7 @@ export default function PlacementPicker({ api, onContextChange }) {
   const skillProfile = skillProfiles.find(role => role.id === target) ?? skillProfiles[0]
 
   return <main className="match-page">
-    <header className="match-intro"><span className="hero-eyebrow">100% Local Scoring · 17 Career Roles</span><h1>Résumé analysis</h1>
+    <header className="match-intro"><span className="hero-eyebrow">100% Local Scoring · 17 Career Roles</span><h1>Resume analysis</h1>
       <p>Compare your skills with a career role and get a personalized preparation plan.</p>
     </header>
     {skills.error && <div className="card"><p role="alert">Career roles couldn’t be loaded. Check that the service is running.</p><button type="button" className="ghost" onClick={skills.retry}>Try again</button></div>}
@@ -54,7 +54,7 @@ export default function PlacementPicker({ api, onContextChange }) {
         <summary>Reviewed placement checks and preparation guides</summary>
         {(error || data?.roles.length === 0) && <p role="status">
           Reviewed placement scoring is unavailable. It requires original university notices and a verified checklist.
-          You can still use résumé analysis or Custom JD.
+          You can still use resume analysis or Custom JD.
         </p>}
         {!data && !error && <p role="status">Checking placement scoring availability…</p>}
         <div className="target-role-grid">
@@ -198,7 +198,7 @@ function PlacementAnalysis({ api, role }) {
       <AdditionalEvidence evidence={role.evidence} checklist={reviewed ?? checklist} />
     </details> : <AdditionalEvidence evidence={role.evidence} checklist={reviewed ?? checklist} />}
     <form onSubmit={submit}>
-      <label className="field">Upload your résumé (PDF or DOCX, up to 10 MB)
+      <label className="field">Upload your resume (PDF or DOCX, up to 10 MB)
         <input type="file" accept=".pdf,.docx" disabled={busy || unavailable} onChange={e => {
           setFile(e.target.files?.[0]); setResult(null); setError('')
         }} />
@@ -212,14 +212,14 @@ function PlacementAnalysis({ api, role }) {
       <p>{result.earned} of {result.possible} points. Listed skills receive full credit and narrative-only matches receive half credit.</p>
       {result.criteria.map(c => <details key={c.id} open>
         <summary>{c.skill} · {{ matched: 'Matched', partial: 'Partially matched', not_found: 'Not found in your resume' }[c.status]}{benchmark && ` · ${c.weighted_points}/${c.weight} points`}</summary>
-        {c.evidence && <p>Résumé evidence · {c.evidence}</p>}
+        {c.evidence && <p>Resume evidence · {c.evidence}</p>}
         {c.rationale && <p>{c.rationale}</p>}
         {c.options.map(o => <Citations key={o.observation_id} citations={o.citations} />)}
       </details>)}
       {result.criteria.some(c => c.status !== 'matched') && <>
         <h4>Improvement priorities</h4>
         <ul>{result.criteria.filter(c => c.status !== 'matched').map(c => <li key={c.id}>
-          {c.skill} · {c.status === 'partial' ? 'Identify where you used this skill and describe your contribution.' : 'If you have relevant experience, add a specific example to your résumé.'}
+          {c.skill} · {c.status === 'partial' ? 'Identify where you used this skill and describe your contribution.' : 'If you have relevant experience, add a specific example to your resume.'}
         </li>)}</ul>
       </>}
     </>}

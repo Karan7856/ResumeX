@@ -16,13 +16,13 @@ export function recommendedPreference(topic, technologies) {
 
 export function recommendationReason(topic, technologies) {
   if (topic.action === 'learn' && hasRelationalMention(topic, technologies)) {
-    return 'Your résumé names a relational database. Practice introductory queries. Joins and aggregation need their own evidence.'
+    return 'Your resume names a relational database. Practice introductory queries. Joins and aggregation need their own evidence.'
   }
-  if (topic.action === 'review') return 'Your résumé describes practical use. Refresh this topic with a short review.'
-  if (topic.action === 'diagnostic') return 'Related résumé experience supports a focused refresher.'
-  if (topic.status === 'partial') return 'The résumé covers part of this topic. Practice the remaining work.'
-  if (topic.action === 'practice') return 'Your résumé mentions this topic. Practice using it.'
-  return 'Your résumé gives insufficient evidence for this topic. Start with the fundamentals or choose your preferred depth.'
+  if (topic.action === 'review') return 'Your resume describes practical use. Refresh this topic with a short review.'
+  if (topic.action === 'diagnostic') return 'Related resume experience supports a focused refresher.'
+  if (topic.status === 'partial') return 'The resume covers part of this topic. Practice the remaining work.'
+  if (topic.action === 'practice') return 'Your resume mentions this topic. Practice using it.'
+  return 'Your resume gives insufficient evidence for this topic. Start with the fundamentals or choose your preferred depth.'
 }
 
 export function preferenceDecision(decision) {

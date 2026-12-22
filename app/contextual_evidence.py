@@ -1,4 +1,4 @@
-"""Role-specific semantic equivalents for direct, practical résumé statements."""
+"""Role-specific semantic equivalents for direct, practical resume statements."""
 
 import re
 

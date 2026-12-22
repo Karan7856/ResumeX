@@ -92,7 +92,7 @@ class AnalyzeApiTests(unittest.TestCase):
             response = self.client.post("/api/analyze", files={"resume": ("cv.pdf", make_pdf(RESUME_LINES), PDF_MIME)},
                                         data={"role": "Backend Developer", "job_description": JD})
         self.assertEqual(response.status_code, 503)
-        with patch.object(self.analysis, "analyze", side_effect=ValueError("résumé text leaked")):
+        with patch.object(self.analysis, "analyze", side_effect=ValueError("resume text leaked")):
             response = self.client.post("/api/analyze", files={"resume": ("cv.pdf", make_pdf(RESUME_LINES), PDF_MIME)},
                                         data={"role": "Backend Developer", "job_description": JD})
         self.assertEqual(response.status_code, 500)

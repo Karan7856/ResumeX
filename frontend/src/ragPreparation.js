@@ -15,7 +15,7 @@ const evaluation = ['Microsoft Learn · RAG evaluation', 'https://learn.microsof
 const topic = (id, title, hours, basis, resource, check) => ({ id, title, hours, basis, resource, check })
 const assignment = (title, hours, check, rag, llmApp) => ({ title, hours, check, reuse: { rag, 'llm-app': llmApp } })
 
-// Begin with the existing competency IDs so résumé evidence remains attributable.
+// Begin with the existing competency IDs so resume evidence remains attributable.
 export const ragModules = [
   { phase: 'Python', topics: [
     topic('python/python', 'Python basics and file reading', 10, 'Industry · Python development', python, 'Read three text files and count the records correctly.'),

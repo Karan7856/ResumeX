@@ -98,7 +98,7 @@ def run(browser):
         wait("!!q('.score-card')")
     for change in [f"field('{role}','Other');file('{resume}','another.docx')",f"file('{resume}','another.docx')",
                    f"field('{role}','Other')","field('textarea','new job description')",
-                   "[...document.querySelectorAll('.input-card button')].find(b=>b.textContent.includes('Remove résumé')).click()", f"file('{resume}','bad.txt')","mode(0)"]:
+                   "[...document.querySelectorAll('.input-card button')].find(b=>b.textContent.includes('Remove resume')).click()", f"file('{resume}','bad.txt')","mode(0)"]:
         prepare()
         submit()
         js(change)

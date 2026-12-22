@@ -1,4 +1,4 @@
-"""Local upload and planner contracts. All résumés here are synthetic."""
+"""Local upload and planner contracts. All resumes here are synthetic."""
 import os
 from unittest import TestCase
 from unittest.mock import patch

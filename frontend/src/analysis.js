@@ -5,7 +5,7 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024
 export const MIN_JD_CHARS = 80
 
 export function validateFile(file) {
-  if (!file) return 'Choose your résumé (PDF or DOCX).'
+  if (!file) return 'Choose your resume (PDF or DOCX).'
   if (!/\.(pdf|docx)$/i.test(file.name || '')) return 'Choose a PDF or DOCX file.'
   if (file.size > MAX_FILE_BYTES) return 'The file must be 10 MB or smaller.'
   if (file.size === 0) return 'The selected file is empty.'
@@ -39,13 +39,13 @@ export function breakdownRows(score) {
 }
 
 export function statusLabel(status) {
-  return { matched: 'Matched', partial: 'Partial evidence', not_found: 'Not found in résumé', met: 'Met', below_requirement: 'Below requirement' }[status] || status
+  return { matched: 'Matched', partial: 'Partial evidence', not_found: 'Not found in resume', met: 'Met', below_requirement: 'Below requirement' }[status] || status
 }
 
 export function evidenceDetail(entry) {
-  if (entry.status === 'matched') return entry.evidence ? `Listed: ${entry.evidence}` : 'Listed in résumé'
+  if (entry.status === 'matched') return entry.evidence ? `Listed: ${entry.evidence}` : 'Listed in resume'
   if (entry.status === 'partial') return entry.evidence ? `Only mentioned in a description: ${entry.evidence}` : 'Only mentioned in a description'
-  return 'No evidence found in the résumé text'
+  return 'No evidence found in the resume text'
 }
 
 // The four skill groups shown side by side; empty groups say so explicitly.
@@ -54,14 +54,14 @@ export function skillGroups(result) {
   return [
     { key: 'matched', title: 'Matched skills', tone: 'good', empty: 'No required skills listed with direct evidence.', items: skills.matched || [] },
     { key: 'partially_matched', title: 'Partially matched', tone: 'warn', empty: 'None.', items: skills.partially_matched || [] },
-    { key: 'missing', title: 'Not found in résumé', tone: 'gap', empty: 'Every required skill has some evidence.', items: skills.missing || [] },
+    { key: 'missing', title: 'Not found in resume', tone: 'gap', empty: 'Every required skill has some evidence.', items: skills.missing || [] },
     { key: 'preferred', title: 'Preferred skills', tone: 'neutral', empty: 'The job lists no preferred skills.', items: skills.preferred || [] },
   ]
 }
 
 export function experienceLine(experience) {
   if (!experience || experience.required_years == null) return ''
-  const resume = experience.resume_years == null ? 'not stated in the résumé' : `${number(experience.resume_years)} years in the résumé`
+  const resume = experience.resume_years == null ? 'not stated in the resume' : `${number(experience.resume_years)} years in the resume`
   return `Requires ${number(experience.required_years)}+ years · ${resume} · ${statusLabel(experience.status)}`
 }
 
@@ -69,8 +69,8 @@ export function recommendationSections(result) {
   const rec = result?.recommendations || {}
   return [
     { key: 'learning_priorities', title: 'Learn first', items: rec.learning_priorities || [] },
-    { key: 'project_suggestions', title: 'Projects that would strengthen your résumé', items: rec.project_suggestions || [] },
-    { key: 'resume_section_improvements', title: 'Résumé sections to improve', items: rec.resume_section_improvements || [] },
+    { key: 'project_suggestions', title: 'Projects that would strengthen your resume', items: rec.project_suggestions || [] },
+    { key: 'resume_section_improvements', title: 'Resume sections to improve', items: rec.resume_section_improvements || [] },
     { key: 'experience_to_clarify', title: 'Explain more clearly', items: rec.experience_to_clarify || [] },
   ].filter(section => section.items.length)
 }

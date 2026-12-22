@@ -9,15 +9,15 @@ export function UploadField({ file, onFile, disabled = false }) {
       onDragOver={event => { event.preventDefault(); if (!disabled) setDragging(true) }}
       onDragLeave={() => setDragging(false)}
       onDrop={event => { event.preventDefault(); setDragging(false); if (!disabled) onFile(event.dataTransfer.files[0]) }}>
-      <input ref={input} aria-label="Upload résumé" type="file" accept=".pdf,.docx" disabled={disabled}
+      <input ref={input} aria-label="Upload resume" type="file" accept=".pdf,.docx" disabled={disabled}
         onChange={event => { onFile(event.target.files[0]); event.target.value = '' }}/>
       <span className="upload-icon">{file ? <FileText size={22}/> : <UploadCloud size={22}/>}</span>
       <b>{file ? file.name : 'Click to upload or drag and drop'}</b>
       <span>{file ? `${(file.size / 1024 / 1024).toFixed(2)} MB · Ready to analyze` : 'PDF or DOCX · Up to 10 MB'}</span>
     </label>
     {file && <div className="upload-actions">
-      <button type="button" className="ghost" disabled={disabled} onClick={() => input.current.click()}>Replace résumé</button>
-      <button type="button" className="ghost" disabled={disabled} onClick={() => onFile(null)}><X size={14}/> Remove résumé</button>
+      <button type="button" className="ghost" disabled={disabled} onClick={() => input.current.click()}>Replace resume</button>
+      <button type="button" className="ghost" disabled={disabled} onClick={() => onFile(null)}><X size={14}/> Remove resume</button>
     </div>}
   </div>
 }
