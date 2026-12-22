@@ -35,6 +35,75 @@ PROJECTS = [
 
 
 class CandidateEvidenceTests(TestCase):
+    def test_explicit_stack_before_implementation_keeps_project_evidence(self):
+        lines = [
+            "Projects", "Invoice Tracker | GitHub", "Tech Stack: PostgreSQL",
+            "Built REST endpoints using FastAPI.",
+        ]
+        for suffix, make in ((".pdf", make_pdf), (".docx", make_docx)):
+            with self.subTest(suffix=suffix):
+                blocks = extract_source_blocks(make(lines), suffix)
+                validator = EvidenceValidator(blocks)
+                project, = validator.validate(extract_candidate_locally(blocks)).projects
+                self.assertEqual(project.source.excerpt, lines[1])
+                activity, = project.demonstrated_capabilities
+                self.assertEqual(activity.excerpt, lines[3])
+                self.assertEqual({tool.name: (tool.relationship, tool.evidence.block_id, tool.activity)
+                                  for tool in project.technologies}, {
+                    "PostgreSQL": ("project_stack", blocks[2].id, activity),
+                    "FastAPI": ("inline", blocks[3].id, activity),
+                })
+                self.assertEqual(blocks[3].entry_anchor, blocks[1].id)
+                self.assertEqual((blocks[3].page, blocks[3].paragraph),
+                                 (1, None) if suffix == ".pdf" else (None, 4))
+
+    def test_stack_first_projects_do_not_share_technology_or_upgrade_mentions(self):
+        blocks = extract_source_blocks(make_docx([
+            "Projects", "Invoice Tracker | GitHub", "Tech Stack: PostgreSQL",
+            "Built REST endpoints using FastAPI.",
+            "Report Builder | GitHub", "Tech Stack: MongoDB",
+            "Built a report generator using Python.",
+            "Prototype | GitHub", "Tech Stack: Docker",
+            "Planned to deploy with Docker.", "Did not deploy with Docker.",
+            "Stack only | GitHub", "Tech Stack: Git",
+            "Skills", "React",
+        ]), ".docx")
+        profile = EvidenceValidator(blocks).validate(extract_candidate_locally(blocks))
+        self.assertEqual(
+            [{tool.name for tool in entry.technologies} for entry in profile.projects if entry.demonstrated_capabilities],
+            [{"PostgreSQL", "FastAPI"}, {"MongoDB", "Python"}],
+        )
+        self.assertTrue(all(not entry.technologies for entry in profile.projects
+                            if not entry.demonstrated_capabilities))
+        prototype = next(entry for entry in profile.projects if entry.source.excerpt == "Prototype | GitHub")
+        self.assertEqual({activity.state for activity in prototype.activities}, {"planned", "negated"})
+        self.assertFalse(any(entry.source.excerpt == "Stack only | GitHub" for entry in profile.projects))
+        self.assertTrue({"Docker", "Git", "React"} <= {tool.name for tool in profile.mentioned_technologies})
+
+    def test_stack_cannot_bridge_page_cell_or_section_boundary(self):
+        head = ["Projects", "Invoice Tracker | GitHub", "Tech Stack: PostgreSQL"]
+        action = "Built REST endpoints using FastAPI."
+        pdf = PdfWriter()
+        pdf.append(BytesIO(make_pdf(head)))
+        pdf.append(BytesIO(make_pdf([action])))
+        pdf_output = BytesIO()
+        pdf.write(pdf_output)
+
+        doc = Document()
+        cells = doc.add_table(rows=1, cols=2).rows[0].cells
+        cells[0].text = "\n".join(head)
+        cells[1].text = action
+        doc_output = BytesIO()
+        doc.save(doc_output)
+
+        for suffix, content in ((".pdf", pdf_output.getvalue()), (".docx", doc_output.getvalue()),
+                                (".docx", make_docx([*head, "Skills", action]))):
+            with self.subTest(suffix=suffix):
+                blocks = extract_source_blocks(content, suffix)
+                self.assertIsNone(next(block for block in blocks if block.text == action).entry_anchor)
+                profile = EvidenceValidator(blocks).validate(extract_candidate_locally(blocks))
+                self.assertTrue(all(entry.source.excerpt != head[1] for entry in profile.projects))
+
     def setUp(self):
         self.content = make_docx(PROJECTS)
         self.blocks = extract_source_blocks(self.content, ".docx")

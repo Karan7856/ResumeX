@@ -26,7 +26,7 @@ export function usePlacementData(api, path) {
   return { ...(state.path === path ? state : {}), retry: () => { setState({ path: null }); setAttempt(current => current + 1) } }
 }
 
-export default function PlacementPicker({ api }) {
+export default function PlacementPicker({ api, onContextChange }) {
   const { data, error } = usePlacementData(api, '/api/placement/target-roles')
   const skills = usePlacementData(api, '/api/placement/skill-profiles')
   const [roleId, setRoleId] = useState('')
@@ -41,19 +41,19 @@ export default function PlacementPicker({ api }) {
   const skillProfile = skillProfiles.find(role => role.id === target) ?? skillProfiles[0]
 
   return <main className="match-page">
-    <header className="match-intro"><h1>Résumé analysis</h1>
+    <header className="match-intro"><span className="hero-eyebrow">100% Local Scoring · 17 Career Roles</span><h1>Résumé analysis</h1>
       <p>Compare your skills with a career role and get a personalized preparation plan.</p>
     </header>
     {skills.error && <div className="card"><p role="alert">Career roles couldn’t be loaded. Check that the service is running.</p><button type="button" className="ghost" onClick={skills.retry}>Try again</button></div>}
     {!skills.data && !skills.error && <div className="card analysis-pending" role="status"><span className="spinner large"/><p>Loading career roles…</p></div>}
-    {skillProfile && <MatchWorkspace api={api} profiles={skillProfiles} profile={skillProfile} choose={setTarget}>
+    {skillProfile && <MatchWorkspace api={api} profiles={skillProfiles} profile={skillProfile} choose={setTarget} onContextChange={onContextChange}>
       <SkillProfile profile={skillProfile}/>
     </MatchWorkspace>}
     <section className="match-guides">
       <details>
         <summary>Reviewed placement checks and preparation guides</summary>
         {(error || data?.roles.length === 0) && <p role="status">
-          Reviewed placement scoring is unavailable in the public edition.
+          Reviewed placement scoring is unavailable. It requires original university notices and a verified checklist.
           You can still use résumé analysis or Custom JD.
         </p>}
         {!data && !error && <p role="status">Checking placement scoring availability…</p>}

@@ -21,6 +21,20 @@ def page(company, titles, salary="5 LPA", include_fields=True):
 
 
 class Level1CatalogueTests(unittest.TestCase):
+    def test_exact_title_regressions(self):
+        source = Path(__file__).resolve().parents[1] / "job_descriptions" / "portal_2027"
+        if not source.is_dir():
+            self.skipTest("Authorized portal HTML is not installed")
+        for filename, quote in (
+            ("aG9gdCM5tlqKt_HGSSDC4g==.htm", "AI/ ML"),
+            ("aZnt5jPi1DDQ08iBYH9Kng==.htm", "Product Intern"),
+            ("hkFg9TggHCw7dm_WwvLspA==.htm", "INTERN"),
+        ):
+            with self.subTest(filename=filename):
+                doc = read_document(source / filename, source)
+                locator = _title_records(doc)[0][0]["source_locator"]
+                self.assertEqual((locator["line_start"], locator["quote"]), (3, quote))
+
     def test_drive_mode_and_conditional_conversion(self):
         path = self.source / "a.htm"
         path.write_text(page("ACME", "Engineer").replace(

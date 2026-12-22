@@ -1,288 +1,340 @@
-# ResumeX V1
+<div align="center">
 
-**Turn résumé evidence into a role-specific preparation plan.**
+# ResumeX
 
-ResumeX helps students and early-career applicants see how their résumé aligns with a target role, understand which competencies need stronger evidence, and build a weekly study plan. It combines **17 career roles**, **92 weighted scoring criteria**, and two downloadable roadmap modes.
+**Evidence-backed résumé intelligence, personalized career roadmaps, and a tool-calling AI Copilot — built around Lovely Professional University (LPU) campus placement drives and latest hiring trends.**
 
-[![Latest GitHub release](https://img.shields.io/github/v/release/Karan7856/ResumeX)](https://github.com/Karan7856/ResumeX/releases/latest) ![Python 3.10](https://img.shields.io/badge/Python-3.10-3776AB) ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688) ![React](https://img.shields.io/badge/UI-React-087EA4) ![Vite](https://img.shields.io/badge/Build-Vite-646CFF)
+[![Release](https://img.shields.io/badge/release-v2.0.0-4f46e5.svg)](CHANGELOG.md)
+[![Python](https://img.shields.io/badge/python-3.10.11-3776ab.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.162.0-009688.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19.3.1-61dafb.svg)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8.3.5-646cff.svg)](https://vite.dev/)
+[![Tests](https://img.shields.io/badge/tests-444%20passing-047857.svg)](#testing--verification)
 
-[Features](#features) · [Career roles](#career-roles) · [Architecture](#architecture) · [Setup](#local-installation) · [Docker](#containerized-backend) · [User guide](#user-guide) · [API reference](docs/API.md) · [Tests](#tests-and-verification)
+</div>
 
-![ResumeX career-role analysis showing a Full-Stack Developer match score and roadmap controls](docs/screenshots/resume-analysis.png)
+---
 
-*Actual interface with a synthetic résumé. The score illustrates the workflow.*
+## About the Project (LPU Campus Placement Focus)
 
-## About ResumeX
+**ResumeX** was built specifically around **Lovely Professional University (LPU) campus placement drives** and the latest hiring trends observed across the **2025–2027 LPU placement cycle**. Rather than relying on generic black-box "ATS scores" or hallucinated LLM numbers, ResumeX combines **deterministic Python scoring** with **scoped LLM reasoning** so students can see *exactly* what evidence their résumé demonstrates, what skills campus recruiters repeatedly ask for, and what to build next.
 
-A résumé checker that returns a single score leaves the user guessing which details support it and what to practice next. ResumeX shows the evidence behind each role-specific criterion, distinguishes demonstrated work from a skill mention, and uses competency-level findings to guide preparation. A match score describes alignment with the selected role using evidence in the submitted résumé. It does not estimate the chance of being hired.
+In its local authorized placement workspace, ResumeX analyzes **757 deduplicated campus placement notices across 564 unique companies** (deadlines spanning **May 2025 – January 2027**). Those campus demand patterns shaped the platform's **17 career-role scorecards (92 weighted criteria)**:
 
-## Features
+- **Software & Web Engineering:** Full-Stack Developer, Backend Developer, Frontend Developer, QA & Software Test Engineer, Cloud / DevOps Engineer
+- **Data & Business:** Data Analyst / BI Analyst, Data Engineer, Data Scientist, Sales & Business Development Associate
+- **AI / ML Specialties (8 tracks):** Applied AI, Generative AI / LLM & RAG, AI Agent Engineer, NLP, Speech & Voice AI, Computer Vision, Machine Learning, and MLOps
 
-| Feature | What you can do |
-| --- | --- |
-| Résumé upload | Upload or drag in a text-based PDF or DOCX up to 10 MB. ResumeX extracts readable text from the document. |
-| Role analysis | Search 17 career profiles. Inspect weighted criteria, supporting résumé excerpts, and missing evidence. |
-| Skill-gap assessment | See how demonstrated, related, mentioned, or unverified competencies affect the learning plan. |
-| Custom JD | Paste a role and job description to see a match breakdown, gaps, and improvement priorities. This workflow requires Groq. |
-| Career roadmaps | Start with the Normal Roadmap or set learning preferences in the Detailed Personalized Roadmap. Both organize work into stages and can reuse a relevant existing project. |
-| Scheduling and progress | Set weekly study hours, expand weekly activities, and check off planned topics. Plans schedule up to 16 weeks and disclose remaining work. Checklist changes track progress within the current analysis. |
-| PDF and responsive interface | Export either roadmap from its own download button. Use the workspace on desktop or mobile. |
+> **Privacy Note:** No private university HTML notices, personal résumés, API keys, or SQLite review databases are included in this public repository. A public clone works out of the box for all 17 career roles, dual roadmaps, and Copilot Local tools.
 
-The public edition supports generic role analysis, roadmap planning, and Custom JD. Its placement view has no university notices. Reviewed employer scoring and reviewer tools are disabled in this edition.
+---
 
-## Career roles
+## Key Features
 
-Changing the role changes the rubric, required competencies, and practice recommendations. The same experience can support different criteria depending on the target role.
+- **Evidence-Backed Résumé Analysis (100% Local)** — Upload a PDF or DOCX résumé (up to 10 MB) and score it locally against 17 career roles with zero API calls. Every criterion is classified as **Demonstrated** (`1.0×` weight), **Mentioned only** (`0.5×` weight), or **Not found in résumé** (`0×` — *never* labeled as "candidate lacks skill").
+- **ResumeX Career Copilot (Bounded Tool-Calling AI Agent)** — Slide-over chat assistant powered by **7 read-only deterministic Python tools** (`list_career_roles`, `compare_all_roles`, `inspect_role_evidence`, `simulate_score_upgrade`, `get_study_and_project_plan`, `generate_interview_prep_context`, and `query_campus_placements`). Includes:
+  - Bounded Groq tool-calling loop (`MAX_AGENT_STEPS = 4`, `MAX_TOOL_CALLS = 6`)
+  - Automatic PII redaction (names, emails, phones including `+CC XXXXX XXXXX`, URLs) & prompt-injection boundaries
+  - **100% offline "Local tools" toggle** (zero LLM calls, identical deterministic tools)
+  - XSS-safe Markdown table rendering, collapsible **Tools used** execution traces, desktop expand toggle, and mobile full-screen sheet
+- **Dual Career Roadmaps, Adaptive Checks & PDF Export** — Switch between the gap-first **Normal Roadmap** and the editable **Detailed Personalized Roadmap** (1–40 h/week, up to 16 weeks with explicit overflow reporting), complete with project-reuse recommendations, diagnostic skill checks, completion checklists, and browser-generated `pdfmake` PDF exports. Personalizing study preferences never mutates the résumé score.
+- **Custom Job Description Analysis** — Paste any role title and JD. Groq extracts structured requirements once (`JobD`) and résumé facts (`Resume`), Python computes the deterministic match score, and gap-validated advice falls back to deterministic rules if the LLM is unavailable.
+- **LPU Campus Placement Package & Role Explorer** *(with authorized local data)* — Filter campus drives by minimum CTC (`5+`, `8+`, `10+`, `15+`, `20+ LPA`), custom LPA range, monthly stipend, role aliases (`SDE`, `Data Analyst`, `AI/ML`, `Backend`, etc.), and company acronyms (`TCS`, `CTS`, `PwC`, `EY`, `L&T`, `HCL`, `JPMC`, `GS`, `MMT`, `IBM`). Guards against fixed/variable breakups and monthly `lacs per month` stipends, deduplicates re-saved notices semantically, and reports both unique companies and total drives.
 
-| Area | Roles |
-| --- | --- |
-| Software engineering | Full-Stack Developer, Backend Developer, Frontend Developer, QA & Software Test Engineer, Cloud / DevOps Engineer |
-| Data | Data Scientist, Data Analyst / BI Analyst, Data Engineer |
-| AI and machine learning | Applied AI Engineer, Generative AI / LLM & RAG Engineer, AI Agent Engineer, NLP Engineer, Speech & Voice AI Engineer, Computer Vision Engineer, Machine Learning Engineer, MLOps Engineer |
-| Business | Sales & Business Development Associate |
+---
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    User[User] --> UI[React workspace]
-    UI --> Role[Select career role]
-    Role --> API[FastAPI upload and validation]
-    UI -->|Custom JD and upload| API
-    API --> Extract[Extract PDF or DOCX text]
-    subgraph Local[Local career-role analysis]
-      Rules[Role criteria and contextual evidence]
-      Rules --> Score[Deterministic scoring]
-      Rules --> Assess[Competency assessment]
-    end
-    Extract -->|Career role| Rules
-    Score --> Results[Match and evidence]
-    Assess --> Plan[Normal or Detailed Roadmap in React]
-    Plan --> Schedule[Weekly schedule and workload]
-    Schedule --> PDF[Browser PDF export]
-    Extract -->|Custom JD only| Groq[External Groq structured extraction]
-    Groq --> Custom[Deterministic Custom JD scoring and advice response]
-    Custom --> UI
+    UI["React 19 + Vite UI<br/>(Workspaces + CopilotDrawer)"] -->|HTTP / Multipart| API["FastAPI v2.0.0<br/>(Validation & Threadpool)"]
+    API --> Extract["In-Memory PDF / DOCX Parser<br/>(pypdf / python-docx)"]
+    Extract --> Core["Deterministic Python Engines<br/>(profile_matching · candidate_profile · capability_reasoning)"]
+    Core --> UI
+    API --> Agent["Bounded Career Copilot Agent<br/>(app/copilot_agent.py · max 4 steps)"]
+    Agent <--> Tools["7 Read-Only Deterministic Tools<br/>(app/copilot_tools.py · PII-redacted)"]
+    Agent <--> Groq["Groq API<br/>(openai/gpt-oss-120b)"]
+    Agent -->|Local mode / fallback| Tools
+    Tools --> Stats["LPU Placement Stats Engine<br/>(app/placement_stats.py · LRU-cached)"]
+    Extract --> Groq
+    API --> Review["Optional Local Placement Catalogue<br/>& SQLite Approval Ledger"]
 ```
 
-The backend validates the upload and returns the evidence and competency data. React builds both roadmap versions, calculates the weekly schedule, and generates the export locally in the browser. The public edition’s documented configuration enables local contextual analysis and keeps experimental remote and hybrid paths off.
+Read more in [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md), [docs/architecture.md](docs/architecture.md), and [docs/copilot-agent-architecture.md](docs/copilot-agent-architecture.md).
 
-### Technology stack
+---
 
-| Technology | Purpose | Where it is used |
-| --- | --- | --- |
-| Python | Backend and deterministic assessment logic | API handlers, evidence rules, scoring, document parsing |
-| JavaScript and JSX | UI and preparation planning | React views, competency actions, weekly allocation |
-| React and React DOM | Interactive workspace | Role picker, evidence, roadmap preferences, checklist |
-| FastAPI and Uvicorn | HTTP API and local server | Upload routes, health endpoint, interactive API docs |
-| pypdf and python-docx | PDF and DOCX text extraction | Uploaded résumés |
-| Pydantic and python-multipart | Validation and multipart parsing | API inputs and structured extraction |
-| Groq SDK and python-dotenv | Hosted extraction and configuration | Optional Custom JD workflow and backend key loading |
-| ResumeX evidence rules and weighted rubrics | Explainable matching and practice recommendations | Role criteria and contextual competency assessment |
-| pdfmake and its bundled fonts | PDF composition | Browser-side roadmap export |
-| Tailwind CSS, project CSS, and Lucide React | Styles and icons | Responsive layout and interaction states |
-| Vite, Vite React plugin, and Tailwind Vite plugin | Development and production builds | Frontend build pipeline |
-| Node.js, npm, and Git | Development tools | Dependency installation, scripts, source control |
-| unittest, HTTPX, and Node test runner | Automated verification | Backend and frontend tests, with mocked provider calls. HTTPX also supports SDK transport. |
-| SQLite | Private-edition review storage | Public résumé analysis and roadmaps require no database. Reviewer storage is disabled in the public API. |
+## Version Details & Tech Stack
 
-React, FastAPI, pypdf, python-docx, Groq, and pdfmake are direct dependencies. Major validators, build tools, and supporting libraries are listed by their use above. Exact installs are defined in [requirements.txt](requirements.txt) and [the npm lockfile](frontend/package-lock.json).
+**Release:** `ResumeX v2.0.0` (2026-12-22) · See [CHANGELOG.md](CHANGELOG.md)
 
-## Containerized backend
+| Layer | Component | Verified Version |
+|---|---|---|
+| **Runtime (Backend)** | Python | `3.10.11` (`3.10+` supported) |
+| **Web API** | FastAPI | `0.162.0` |
+| **ASGI Server** | Uvicorn | `0.54.0` |
+| **Validation** | Pydantic | `2.14.2` |
+| **PDF Parsing** | pypdf | `6.21.4` |
+| **DOCX Parsing** | python-docx | `1.2.0` |
+| **LLM SDK & Model** | groq (`openai/gpt-oss-120b`, `temperature=0`) | `1.7.0` |
+| **HTTP / Env / Multipart** | httpx / python-dotenv / python-multipart | `0.28.1` / `1.2.4` / `0.0.32` |
+| **Local Review Ledger** | SQLite3 (stdlib, `PRAGMA user_version = 2`) | Built-in |
+| **Runtime (Frontend)** | Node.js / npm | `24.14.0` / `11.9.0` |
+| **UI Framework** | React / React DOM | `19.3.1` |
+| **Build Tool** | Vite | `8.3.5` |
+| **Styling** | Tailwind CSS / `@tailwindcss/vite` | `4.3.3` |
+| **Icons** | lucide-react | `1.65.0` |
+| **PDF Export** | pdfmake | `0.2.23` |
 
-Build the Linux AMD64 backend locally from this source. ResumeX v1.0.0 is a source-only release. No GHCR image is available. See [GitHub Releases](https://github.com/Karan7856/ResumeX/releases).
+---
+
+## Complete Installation & Run Guide
+
+### Prerequisites
+
+- **Git**
+- **Python 3.10+** (`python3.10` or Windows `py -3.10`)
+- **Node.js 20+** (tested on **Node.js 24.14.0** with npm **11.9.0**)
+- *(Optional)* A free **Groq API key** (`GROQ_API_KEY`) — only needed for **Custom JD**, **reviewed placement scoring**, and **Copilot "AI Agent" mode**. All 17 career roles, roadmaps, PDF exports, and Copilot **"Local tools"** mode run 100% locally without an API key.
+
+### 1. Clone the Repository
 
 ```sh
-docker build --platform linux/amd64 -t resumex-backend:local .
-docker run --rm -p 127.0.0.1:8022:8022 resumex-backend:local
-```
-
-Check [backend health](http://127.0.0.1:8022/api/health). Keep the existing frontend setup to build the UI and export roadmaps in the browser.
-
-The image enables local contextual analysis and disables experimental remote extraction and hybrid analysis by default. Generic role analysis works without a provider key. To enable Custom JD, create a local file outside the image build context containing `GROQ_API_KEY=<your key>`, then pass `--env-file <path>` to `docker run` before the image name. Keep this file out of Git and share only résumés and job descriptions you are authorized to send to Groq.
-
-From the clone, run the manual frontend install and startup commands below with `VITE_RESUMEX_DUAL_ROADMAP=1`. Vite uses `http://127.0.0.1:8022` by default. Set `VITE_API_URL` before starting Vite if you map the backend to a different host port. Open the frontend at `http://localhost:5173` or `http://127.0.0.1:5173`, the origins allowed by the local API. Keep the backend bound to loopback for local use.
-
-## Local installation
-
-The public setup was verified on Windows with Python **3.10.11** and Node.js **24.14.0**. The local npm and Git versions checked for this guide are **11.9.0** and **2.55.0.windows.2**. These are reference versions, not published minimums. The macOS and Linux commands are provided for equivalent setups and were not exercised in the release verification.
-
-Check your tools with `python --version`, `node --version`, `npm --version`, and `git --version`. On Windows, run `py -3.10 --version` if you use the Python launcher. On macOS or Linux, use `python3.10 --version` if it is installed under that name.
-
-### Windows PowerShell
-
-Terminal 1, from the directory where you want the clone:
-
-```powershell
 git clone https://github.com/Karan7856/ResumeX.git
 cd ResumeX
-py -3.10 -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-$env:RESUMEX_CONTEXTUAL_ROADMAP = '1'
-python -m uvicorn app.api:app --host 127.0.0.1 --port 8022
 ```
 
-Terminal 2, from the repository root:
+### 2. Install Backend Dependencies
 
+**Windows (PowerShell):**
+```powershell
+py -3.10 -m venv venv
+.\venv\Scripts\python.exe -m pip install --upgrade pip
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**macOS / Linux:**
+```sh
+python3.10 -m venv venv
+./venv/bin/python -m pip install --upgrade pip
+./venv/bin/python -m pip install -r requirements.txt
+```
+
+### 3. Install Frontend Dependencies
+
+**Windows (PowerShell):**
 ```powershell
 npm.cmd --prefix frontend ci
+```
+
+**macOS / Linux:**
+```sh
+npm --prefix frontend ci
+```
+
+### 4. Configure Environment Variables (Optional)
+
+Copy `.env.example` to `.env` in the repository root and set `GROQ_API_KEY` if you want LLM-powered features:
+
+**Windows (PowerShell):**
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux:**
+```sh
+cp .env.example .env
+```
+
+### 5. Start the Backend Server (Port `8022`)
+
+From the repository root, run:
+
+**Windows (PowerShell):**
+```powershell
+$env:RESUMEX_CONTEXTUAL_ROADMAP = '1'
+$env:RESUMEX_CONTEXTUAL_SHADOW = '0'
+$env:RESUMEX_CONTEXTUAL_REMOTE = '0'
+$env:RESUMEX_HYBRID_ROADMAP = '0'
+$env:RESUMEX_REVIEW_MODE = '0'
+.\venv\Scripts\python.exe -m uvicorn app.api:app --app-dir . --host 127.0.0.1 --port 8022 --no-proxy-headers --reload --reload-dir app
+```
+
+**macOS / Linux:**
+```sh
+RESUMEX_CONTEXTUAL_ROADMAP=1 RESUMEX_CONTEXTUAL_SHADOW=0 RESUMEX_CONTEXTUAL_REMOTE=0 RESUMEX_HYBRID_ROADMAP=0 RESUMEX_REVIEW_MODE=0 \
+  ./venv/bin/python -m uvicorn app.api:app --app-dir . --host 127.0.0.1 --port 8022 --no-proxy-headers --reload --reload-dir app
+```
+
+### 6. Start the Frontend Server (Port `5173`)
+
+Open a **second terminal** in the repository root:
+
+**Windows (PowerShell):**
+```powershell
 $env:VITE_RESUMEX_DUAL_ROADMAP = '1'
+$env:VITE_RESUMEX_HYBRID_ROADMAP = '0'
 npm.cmd --prefix frontend run dev -- --strictPort
 ```
 
-### macOS and Linux
+**macOS / Linux:**
+```sh
+VITE_RESUMEX_DUAL_ROADMAP=1 VITE_RESUMEX_HYBRID_ROADMAP=0 \
+  npm --prefix frontend run dev -- --strictPort
+```
 
-Terminal 1:
+### 7. Open & Verify
+
+- **Web App:** http://127.0.0.1:5173
+- **API Health Check:** http://127.0.0.1:8022/api/health → `{"status":"ok"}`
+- **Interactive Swagger Docs:** http://127.0.0.1:8022/docs
+
+> Frontend defaults to `http://127.0.0.1:8022`. Override at startup or build time via `VITE_API_URL`. Backend CORS permits `http://localhost:5173` and `http://127.0.0.1:5173`.
+
+---
+
+## API Reference
+
+| Method & Route | Purpose |
+|---|---|
+| `GET /api/health` | Health check returning `{"status": "ok"}` |
+| `GET /api/placement/skill-profiles` | List all 17 career roles, weighted criteria, and roadmaps |
+| `POST /api/placement/skill-profiles/{profile_id}/analyze` | Score a PDF/DOCX résumé locally for a career role and return contextual roadmap data |
+| `POST /api/copilot/chat` | Stateless Career Copilot agent (`message`, optional `resume`, `active_role_id`, `history`, `custom_jd_summary`, `use_llm`) |
+| `POST /api/analyze` | Custom JD analysis (`resume`, `role`, `job_description`) via single-pass Groq extraction + deterministic scoring |
+| `GET /api/placement/stats` | Query campus placement package/role statistics (`min_lpa`, `max_lpa`, `strict_above`, `role`, `company`, `min_stipend`, `sort_by`, `limit`) |
+| `GET /api/placement/discovered-roles` | Browse job titles and companies from authorized local placement HTML notices |
+| `GET /api/placement/target-roles` | Eligible target categories, reviewed checklists, and coverage |
+| `POST /api/placement/target-roles/{target_id}/analyze` | Score résumé against a reviewed target-role checklist (`resume`, `checklist_version`) |
+| `GET /api/placement/roles` | Browse reviewed placement families and postings |
+| `GET /api/placement/reviewed-roles` | List postings eligible for reviewed scoring |
+| `GET /api/placement/roles/{role_id}` | Evidence, readiness, and current checklist version |
+| `POST /api/placement/roles/{role_id}/analyze` | Score résumé against a specific reviewed posting (`resume`, `checklist_version`) |
+
+### Quick `curl` Examples
 
 ```sh
-git clone https://github.com/Karan7856/ResumeX.git
-cd ResumeX
-python3.10 -m venv venv
-. venv/bin/activate
-python -m pip install -r requirements.txt
-RESUMEX_CONTEXTUAL_ROADMAP=1 python -m uvicorn app.api:app --host 127.0.0.1 --port 8022
+# Health check
+curl http://127.0.0.1:8022/api/health
+
+# Career Copilot (100% local, zero API key required)
+curl -F "message=What skills carry the most weight for Backend Developer?" \
+  -F "use_llm=false" \
+  http://127.0.0.1:8022/api/copilot/chat
+
+# Custom JD analysis (requires GROQ_API_KEY)
+curl -F "resume=@sample.pdf" -F "role=Data Engineer" \
+  -F "job_description=Build data pipelines. SQL and Python are required." \
+  http://127.0.0.1:8022/api/analyze
 ```
 
-Terminal 2, from the repository root:
+*(On Windows PowerShell, use `curl.exe` on a single line.)*
+
+Uploads accept text-based **PDF** and **DOCX** up to **10 MB**, validated by extension, MIME type, and magic bytes (`%PDF-` / `PK\x03\x04`). Common status codes: `409` outdated checklist, `413` too large, `415` unsupported/spoofed file, `422` invalid input or empty/scanned PDF, `502` upstream extraction failure, `503` unconfigured key or missing local placement catalogue.
+
+---
+
+## Private LPU Placement Data Setup (Optional)
+
+A public clone works completely without private university files. For **verified campus listings**, **reviewed placement scoring**, and the **Package & Role Explorer**, an authorized custodian places these gitignored assets locally:
+
+| Local Path | Purpose |
+|---|---|
+| `outputs/placement_level1_catalogue/catalogue.jsonl` | Pinned notice inventory |
+| `outputs/placement_intelligence/phase-f/build-manifest.json` | Publication identity and SHA-256 digests |
+| `outputs/placement_intelligence/phase-f/role-families.json` | Role families |
+| `outputs/placement_intelligence/phase-f/role-family-membership.json` | Posting membership |
+| `outputs/placement_intelligence/phase-f/company-skill-evidence.json` | Evidence and citations |
+| `job_descriptions/portal_2027/` | Pinned original HTML notices for quote & hash verification |
+| `job_descriptions/portal_extra/` | Optional additional downloaded HTML notices (auto-merged & semantically deduplicated by `app/placement_stats.py`) |
+| `outputs/placement_review/approval-ledger-v1.sqlite3` | Local human approval ledger |
+
+Without these files, placement checklist and stats endpoints safely return `503` while Résumé analysis, Roadmaps, Custom JD, and Copilot career tools continue working normally. For local reviewer administration, see [docs/placement-evidence-review.md](docs/placement-evidence-review.md).
+
+---
+
+## Testing & Verification
+
+Run from the repository root (use `.\venv\Scripts\python.exe` and `npm.cmd` on Windows):
 
 ```sh
-npm --prefix frontend ci
-VITE_RESUMEX_DUAL_ROADMAP=1 npm --prefix frontend run dev -- --strictPort
+# Backend full unit & integration suite (402 tests, zero live LLM calls)
+./venv/bin/python -B -m unittest discover -s tests
+
+# Frontend unit tests (42 tests)
+npm --prefix frontend test
+
+# Production build
+npm --prefix frontend run build
 ```
 
-Keep both terminals running. Open [ResumeX](http://127.0.0.1:5173) and check [backend health](http://127.0.0.1:8022/api/health).
+Verified on `v2.0.0` (2026-12-22):
+- **402 / 402** backend tests passing
+- **42 / 42** frontend unit tests passing
+- **Vite production build** passing (`dist/`)
+- **113 / 113** 17-role PDF/DOCX parity, upload fuzzing, prompt-injection, PII redaction, and CORS checks passing
+- Live desktop (`1440×900`) and mobile (`390×844`) browser E2E checks passing with **0 console errors** and **0 HTTP 4xx/5xx errors**
 
-### Configuration and external API
+---
 
-| Variable | Required or optional | Default | Purpose |
-| --- | --- | --- | --- |
-| `RESUMEX_CONTEXTUAL_ROADMAP` | Set to `1` for the documented V1 setup | Off | Enables validated local contextual evidence for roadmap planning. Set in the backend process environment. |
-| `VITE_RESUMEX_DUAL_ROADMAP` | Set to `1` for both roadmap modes | Off | Enables the Detailed Personalized Roadmap interface. Set at frontend startup or build time. |
-| `VITE_API_URL` | Optional | `http://127.0.0.1:8022` | Backend URL used by the frontend. |
-| `GROQ_API_KEY` | Required only for Custom JD | Unset | Authenticates Groq requests from the backend. |
-
-For Custom JD, copy [.env.example](.env.example) to `.env` in the project root, then set the key there or in the backend process environment. Create the key in GroqCloud. [Groq API keys](https://console.groq.com/keys)
-
-```dotenv
-GROQ_API_KEY=
-```
-
-**Groq** is the external API used by the documented public setup. Custom JD sends document text and job requirements for structured extraction and uses Groq for advice. The configured model is `openai/gpt-oss-120b`. If the key is missing or extraction fails, the Custom JD endpoint returns an error. If only advice generation fails, it uses deterministic advice. Generic role analysis, both roadmaps, and PDF export work without the key. The flags in the table are process variables, except that the backend also reads `GROQ_API_KEY` from the root `.env`.
-
-### Quick start after installation
-
-Run each command in its own terminal at the repository root.
-
-| Service | Windows PowerShell | macOS and Linux |
-| --- | --- | --- |
-| Backend | Set `$env:RESUMEX_CONTEXTUAL_ROADMAP = '1'`, then run `.\venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8022` | `RESUMEX_CONTEXTUAL_ROADMAP=1 ./venv/bin/python -m uvicorn app.api:app --host 127.0.0.1 --port 8022` |
-| Frontend | Set `$env:VITE_RESUMEX_DUAL_ROADMAP = '1'`, then run `npm.cmd --prefix frontend run dev -- --strictPort` | `VITE_RESUMEX_DUAL_ROADMAP=1 npm --prefix frontend run dev -- --strictPort` |
-
-Open [the app](http://127.0.0.1:5173). [Backend health](http://127.0.0.1:8022/api/health) should return `{"status":"ok"}`. Press **Ctrl+C** in each terminal to stop the services.
-
-## User guide
-
-1. In **Résumé analysis**, select a career role, upload a résumé, and choose **Analyze résumé**.
-2. Review the weighted match score and expand the evidence. A missing criterion means the résumé did not establish it.
-3. Open the **Normal Roadmap** to see recommended learning actions, hours, and the portfolio project. Expand the weekly schedule and adjust the study commitment from the default 12 hours per week.
-4. Optionally select **Detailed Personalized Roadmap**, answer the learning preferences you want to change, and generate the revised plan.
-5. Mark topics complete to track progress in the current analysis. Use the PDF button for the active roadmap version.
-6. To compare with a specific posting, open **Custom JD**, supply a résumé, role title and full job description, and analyze. This view provides a match and improvement advice.
-
-| | Normal Roadmap | Detailed Personalized Roadmap |
-| --- | --- | --- |
-| Inputs | Résumé evidence and role requirements | Résumé evidence, role requirements, and selected learning preferences |
-| Interaction | Available after analysis | Review defaults or choose **New to me**, **Need practice**, **Need revision**, or **Already know** in each stage |
-| Scheduling | Adjustable weekly commitment | Adjustable weekly commitment and workload based on selected preferences |
-| Output | Stages, project, schedule, checklist, and Normal PDF | Separate stages, schedule, checklist, and Detailed PDF |
-
-<details>
-<summary>View the learning roadmap interface</summary>
-
-![Normal Roadmap with preparation hours, progress, a stage timeline, and a PDF download button](docs/screenshots/normal-roadmap.png)
-
-</details>
-
-## API
-
-See the [API reference](docs/API.md) for all registered endpoints, required form fields, responses, and curl examples. With the backend running, use [Swagger UI](http://127.0.0.1:8022/docs), [ReDoc](http://127.0.0.1:8022/redoc), or the [OpenAPI schema](http://127.0.0.1:8022/openapi.json).
-
-## Project structure
+## Project Structure
 
 ```text
 ResumeX/
 ├── app/
-│   ├── api.py                       FastAPI routes and upload validation
-│   ├── analysis.py                  Résumé text extraction and Custom JD workflow
-│   ├── profile_matching.py          Career-role scoring
-│   └── contextual_personalization.py  Local competency evidence for planning
+│   ├── api.py                        # FastAPI routes, upload validation, CORS
+│   ├── profile_matching.py           # 17-role rubrics (92 criteria) & deterministic scorer
+│   ├── resume_source.py              # PDF/DOCX ordered SourceBlock & project-boundary parser
+│   ├── candidate_profile.py          # Versioned CandidateProfile & EvidenceValidator
+│   ├── capability_reasoning.py       # Within-entry capability proofs
+│   ├── contextual_personalization.py # Contextual roadmap learning projection
+│   ├── copilot_tools.py              # 7 read-only, PII-redacting Copilot tools & schemas
+│   ├── copilot_agent.py              # Bounded Groq tool-calling loop & offline fallback
+│   ├── placement_stats.py            # LPA/stipend parser, role/company lookup & LRU cache
+│   ├── placement_scoring.py          # Approved checklist builder & version hashing
+│   ├── placement_review_store.py     # SQLite approval ledger with atomic os.link backup
+│   └── analysis.py / scoring.py      # Custom JD orchestration & deterministic scorer
 ├── frontend/
-│   ├── src/
-│   │   ├── App.jsx                  Application shell and workflow navigation
-│   │   ├── PreparationPlanner.jsx   Roadmap interaction and preferences
-│   │   ├── preparationSchedule.js   Weekly workload allocation
-│   │   └── preparationPdf.js        PDF generation
-│   ├── public/                      Browser-distributed notices
-│   └── package-lock.json           Exact npm dependency resolution
-├── tests/                         Backend tests and synthetic fixtures
-├── docs/                          API reference and screenshots
-├── .env.example                   Safe backend key field
-├── requirements.txt               Pinned Python dependencies
-└── THIRD-PARTY-NOTICES.md           Dependency license and notice guide
+│   ├── src/App.jsx                   # Topbar, tab persistence, workspace shell
+│   ├── src/PlacementPicker.jsx       # 17-role selector & reviewed placement checks
+│   ├── src/MatchWorkspace.jsx        # Scorecard, evidence view & role roadmap
+│   ├── src/PreparationPlanner.jsx    # Normal & Detailed roadmaps, PDF export
+│   ├── src/PlacementRoleBrowser.jsx  # Package & role explorer + campus notice browser
+│   ├── src/CopilotDrawer.jsx         # Slide-over Career Copilot agent UI
+│   ├── src/copilot.js                # Safe Markdown table parser & FormData helpers
+│   └── src/style.css                 # Responsive design system
+├── docs/                             # Architecture, Copilot agent & placement docs
+├── tests/                            # 402 backend tests & synthetic fixtures
+├── ARCHITECTURE_DECISIONS.md         # Core design ADRs (ADR-01 to ADR-06)
+├── CHANGELOG.md                      # Release history
+├── .env.example                      # Safe environment variable template
+└── requirements.txt                  # Pinned Python dependencies
 ```
 
-## Tests and verification
+---
 
-From the project root, activate the Python environment first. Run the backend suite in a fresh terminal without the runtime roadmap override so its feature-flag tests can exercise both paths.
+## Privacy, Security & Limitations
 
-```sh
-python -B -m unittest discover -s tests
-npm --prefix frontend test
-npm --prefix frontend run build
-```
+- **Stateless uploads:** Web upload routes process PDF/DOCX files in memory and store no upload history.
+- **PII redaction:** Before calling Groq for Custom JD advice or Copilot AI Agent mode, contact PII (detected header name, email, phone, URLs, personal-field lines) is redacted.
+- **Local vs. remote processing:** With the recommended run commands above, **17-role scoring**, **contextual roadmaps**, **Package & Role Explorer**, and **Copilot Local tools** never call external LLM APIs.
+- **Limitations:** Scanned image-only PDFs require an embedded text layer. Match scores reflect *evidence documented inside the uploaded file*. Validation on a larger fresh, independently labeled unseen real-CV cohort remains planned as future work.
 
-Use `npm.cmd` in PowerShell if script execution is restricted. To verify the same dual-roadmap build used in the documented setup, set `VITE_RESUMEX_DUAL_ROADMAP=1` before building. Generating a local build is covered by verification. Distribution of compiled assets remains pending third-party notice checks.
-
-| Verified public snapshot | Result |
-| --- | --- |
-| Backend | 330 passed, 15 skipped. The skipped checks depend on excluded private inputs or optional fixtures. |
-| Frontend | 37 passed |
-| Production build | Passed with a bundle-size warning for the PDF dependencies |
-| Workflow verification | Synthetic PDF and DOCX uploads, both generated roadmaps and PDF exports, and mocked Custom JD |
-
-Verification used synthetic documents and mocks for provider-backed workflows. It did not exercise a live Groq request.
+---
 
 ## Troubleshooting
 
-| Problem | What to check |
-| --- | --- |
-| Python or Node is missing | Check the version commands above. On Windows, if `py -3.10` is unavailable but `python --version` shows Python 3.10, use `python -m venv venv`. Reopen the terminal after adding a tool to PATH. |
-| PowerShell blocks activation | Use `.\venv\Scripts\python.exe` directly for pip and Uvicorn. Use `npm.cmd` for npm scripts. |
-| Python import fails | Install `requirements.txt` with the same environment’s Python executable used to start Uvicorn. |
-| Frontend install fails | Use Node 24 and run `npm --prefix frontend ci` from the root with access to the npm registry. Keep the lockfile. |
-| Browser cannot reach the backend | Open [backend health](http://127.0.0.1:8022/api/health). Use the documented addresses or restart Vite after setting `VITE_API_URL`. The backend allows frontend origin `localhost:5173` or `127.0.0.1:5173` over HTTP. |
-| Port already in use | Identify the process listening on `8022` or `5173` and stop it if it belongs to your earlier run. |
-| Custom JD key missing, requests time out, or quota is exhausted | Check the backend key and Groq project access or quota. Retry after rate limits clear. Local role analysis remains available. |
-| Résumé is rejected | Use a text-based, unprotected PDF or valid DOCX no larger than 10 MB. Scanned images require a text layer. |
-| Detailed Roadmap or PDF button is missing | Run role analysis first. To enable Detailed mode, restart Vite with `VITE_RESUMEX_DUAL_ROADMAP=1`. If export fails, retry from the active roadmap and check the browser’s download settings. |
+- **Frontend cannot reach backend:** Confirm `http://127.0.0.1:8022/api/health` responds `{"status":"ok"}`. Restart Vite after changing `VITE_API_URL`.
+- **Port `8022` or `5173` already in use:** Stop the existing process occupying the port before restarting.
+- **Copilot says `Local fallback`:** Either `GROQ_API_KEY` is not set in `.env`, the quota is exhausted, or Groq was unreachable. Deterministic local tools still answer accurately.
+- **Placement insights returns `503`:** Expected on a fresh public clone without private custodian data files (see [Private LPU Placement Data Setup](#private-lpu-placement-data-setup-optional)).
 
-## Security, privacy, and limits
+---
 
-- The upload workflows process documents during the request. Multipart parsing may use temporary files. The public web app does not maintain an upload history. Roadmap preferences and checklist state live in the current browser session.
-- With the documented settings, generic analysis processes résumé text locally. Custom JD sends extracted text to Groq. Only submit material you are authorized to share with that provider. Keep keys in the backend environment and out of source control.
-- The matcher can miss evidence written in unfamiliar terms or layouts. Preparation hours are estimates.
-- **Independent validation on fresh, previously unseen real résumés is pending.** V1 targets local use. Provider availability affects Custom JD. Private placement intelligence and reviewer workflows are unavailable in the public edition.
-- The source snapshot excludes compiled frontend assets, university records, private résumés, and local credentials. Outstanding third-party notice checks apply before distributing a compiled frontend.
+## License & Third-Party Notices
 
-## ResumeX V2
-
-Planned work includes hybrid LLM-assisted competency assessment with evidence validation, improved semantic generalization, a larger independently labeled unseen résumé evaluation, authorized RAG-based placement intelligence, deeper personalization, and production deployment and scalability.
+ResumeX currently has no declared open-source license. Third-party dependencies retain their own licenses — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The backend also ships with a hardened non-root [Dockerfile](Dockerfile) and full endpoint contract in [docs/API.md](docs/API.md). University placement notices and human review decisions remain private and require separate authorization.
 
 ## Author
 
-**Karan Raj** · [GitHub](https://github.com/Karan7856)
-
-## License
-
-ResumeX has **no declared open-source license**. Third-party dependencies and assets retain their own license and attribution requirements. Those requirements still apply to redistributed material. See the [third-party notice guide](THIRD-PARTY-NOTICES.md).
+**Karan Raj** · Lovely Professional University · [GitHub](https://github.com/Karan7856)

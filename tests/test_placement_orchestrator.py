@@ -10,7 +10,10 @@ from app.placement_canonical_queue import VERSIONS, pins, read_json
 from app.placement_orchestrator import Coordinator, atomic_json
 from app.run_sequential_pilot import WORKER, claim_packet, prepare
 
-NAMES = [f"synthetic-notice-{index}.htm" for index in range(8)]
+NAMES = [
+    "BffxfOPThDNus0iJVfTRAg==.htm", "C8cChcH_GjWVNo6auOxT Q==.htm", "Cb8Un1x2DiBpmMS1EhmOtg==.htm",
+    "cOi3snAZM1E__C8KSRlv3Q==.htm", "cOqcJieQ138TkyuQFycDCQ==.htm", "d.htm", "e.htm", "f.htm",
+]
 
 
 class QueueTests(unittest.TestCase):

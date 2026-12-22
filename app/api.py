@@ -4,8 +4,12 @@ The API is stateless. Uploaded files are read in memory for a single request and
 never stored; nothing about one analysis is available to another request.
 """
 
+import json
 import logging
+import os
+import secrets
 import sqlite3
+from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 
@@ -15,12 +19,24 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from app import analysis
+from app import copilot_agent
+from app import placement_stats
 from app import profile_matching, placement_scoring
+from app.copilot_tools import CopilotContext
 from app.contextual_personalization import (
     contextual_planner_enabled, contextual_roadmap_learning, contextual_shadow_enabled, run_contextual_shadow,
 )
+from app.placement_discovered_roles import discovered_roles
+from app.placement_role_families import top_role_families
 from app.placement_skill_profiles import target_skill_profiles
-from app.placement_catalogue_reader import ROOT, citations
+from app.placement_preparation_roles import preparation_roles
+from app.role_benchmarks import (
+    data_analyst_benchmark,
+    data_engineer_benchmark,
+    frontend_benchmark,
+    quality_engineer_benchmark,
+)
+from app.placement_catalogue_reader import PHASE_F, ROOT, citations, placement_catalogue
 from app.placement_review_store import ReviewConflict, ReviewStore, evidence_id, verify_source
 
 
@@ -33,7 +49,7 @@ ALLOWED_FILES = {
                               "application/octet-stream", "application/zip"}),
 }
 logger = logging.getLogger(__name__)
-app = FastAPI(title="ResumeX", version="0.2.0")
+app = FastAPI(title="ResumeX", version="2.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -48,21 +64,57 @@ def health():
 
 
 def _read_placement_catalogue():
-    raise HTTPException(503, "Reviewed placement is unavailable in the public edition.")
+    try:
+        return placement_catalogue()
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        raise HTTPException(503, "The placement catalogue is temporarily unavailable.") from None
+
 
 @app.get("/api/placement/roles")
 def placement_roles():
     return _read_placement_catalogue().listing()
 
 
+@app.get("/api/placement/stats")
+def placement_package_stats(
+    min_lpa: float | None = None,
+    max_lpa: float | None = None,
+    strict_above: bool = False,
+    role: str | None = None,
+    company: str | None = None,
+    min_stipend: float | None = None,
+    sort_by: str = "highest",
+    limit: int = 25,
+):
+    result = placement_stats.query_placement_stats(
+        min_lpa=min_lpa,
+        max_lpa=max_lpa,
+        strict_above=strict_above,
+        role_query=role,
+        company_query=company,
+        min_stipend=min_stipend,
+        sort_by=sort_by,
+        limit=limit,
+    )
+    if not result.get("available"):
+        raise HTTPException(503, "Placement package data is unavailable.")
+    return result
+
+
 @app.get("/api/placement/discovered-roles")
 def placement_discovered_roles():
-    return {"files_scanned": 0, "top_families": [], "roles": []}
+    roles, file_count = discovered_roles(ROOT / "job_descriptions/portal_2027")
+    return {"files_scanned": file_count, "top_families": top_role_families(roles.values()), "roles": [
+        {"id": role["id"], "label": role["label"], "notice_count": len(role["sources"]),
+         "companies": sorted({source["company"] for source in role["sources"] if source["company"]})}
+        for role in roles.values()
+    ]}
+
 
 @app.get("/api/placement/skill-profiles")
 def placement_skill_profiles():
-    file_count = 0
-    profiles = target_skill_profiles({})
+    roles, file_count = discovered_roles(ROOT / "job_descriptions/portal_2027")
+    profiles = target_skill_profiles(roles)
     for profile in profiles:
         if "specialties" in profile:
             for specialty in profile["specialties"]:
@@ -97,7 +149,11 @@ async def analyze_skill_profile(profile_id: str, resume: UploadFile = File(...),
 
 @app.get("/api/placement/discovered-roles/{role_id}")
 def placement_discovered_role(role_id: str):
-    raise HTTPException(404, "Placement notices are unavailable in the public edition.")
+    roles, _ = discovered_roles(ROOT / "job_descriptions/portal_2027")
+    if role_id not in roles:
+        raise HTTPException(404, "This job title is unavailable.")
+    return roles[role_id]
+
 
 @app.get("/api/placement/roles/{role_id}")
 def placement_role(role_id: str):
@@ -124,13 +180,70 @@ def reviewed_roles():
     return {"roles": eligible}
 
 
+def _eligible_target_roles():
+    catalogue = _read_placement_catalogue()
+    try:
+        current_publication = sha256((ROOT / PHASE_F / "build-manifest.json").read_bytes()).hexdigest()
+    except OSError:
+        raise HTTPException(503, "The placement catalogue is temporarily unavailable.") from None
+    if current_publication != catalogue.publication_id:
+        raise HTTPException(503, "The placement catalogue changed. Reload the backend publication.")
+    eligible = {}
+    for role_id in placement_scoring.REVIEWED_ROLES:
+        if role_id in catalogue.roles:
+            detail = placement_role(role_id)
+            if detail["checklist"]:
+                eligible.setdefault(detail["family_id"], []).append(detail)
+    # The current publication only supports single-posting checklists.
+    # Multiple eligible postings need an explicitly reviewed consolidation.
+    for family in catalogue.families:
+        family_id = family["family_id"]
+        postings = eligible.get(family_id, [])
+        if len(postings) != 1:
+            continue
+        detail = postings[0]
+        if detail["checklist"] and detail["publication_id"] == catalogue.publication_id:
+            reviewed = detail["checklist"]
+            benchmark = None
+            label = family["label"]
+            if family_id == "data_analytics":
+                benchmark, label = data_analyst_benchmark(reviewed), "Data Analyst"
+            elif family_id == "data_engineering":
+                benchmark, label = data_engineer_benchmark(reviewed), "Data Engineer"
+            elif family_id == "frontend":
+                benchmark, label = frontend_benchmark(reviewed), "Frontend Developer"
+            elif family_id == "quality_engineering":
+                benchmark, label = quality_engineer_benchmark(reviewed), "Quality Engineer"
+            yield {
+                "id": family_id,
+                "label": label,
+                "status": catalogue.status,
+                "supporting_companies": 1,
+                "coverage": detail["coverage"],
+                "company": detail["company"],
+                "original_title": detail["original_title"],
+                "checklist": benchmark or reviewed,
+                "reviewed_checklist": reviewed,
+                "evidence": detail["evidence"],
+            }
+
+
 @app.get("/api/placement/target-roles")
 def target_roles():
-    _read_placement_catalogue()
+    roles = list(_eligible_target_roles())
+    return {"roles": roles, "preparation_roles": preparation_roles(_read_placement_catalogue())}
+
 
 @app.post("/api/placement/target-roles/{target_id}/analyze")
 async def analyze_target_role(target_id: str, resume: UploadFile = File(...), checklist_version: str = Form(...)):
-    _read_placement_catalogue()
+    def current():
+        target = next((role for role in _eligible_target_roles() if role["id"] == target_id), None)
+        if target is None or target["checklist"]["version"] != checklist_version:
+            raise HTTPException(409, "The reviewed checklist is unavailable or has changed. Refresh the roles.")
+        return target["checklist"]
+
+    return await _analyze_placement_upload(resume, current)
+
 
 @app.post("/api/placement/roles/{role_id}/analyze")
 async def analyze_placement(role_id: str, resume: UploadFile = File(...), checklist_version: str = Form(...)):
@@ -159,7 +272,17 @@ def review_store():
 
 
 def require_reviewer(request: Request, authorization: str = Header(default="")):
-    raise HTTPException(404, "Reviewer mode is unavailable in the public edition.")
+    token = os.environ.get("RESUMEX_REVIEW_TOKEN", "")
+    reviewer = os.environ.get("RESUMEX_REVIEWER_ID", "").strip()
+    forwarded = any(name == "forwarded" or name.startswith("x-forwarded-")
+                    or name in {"x-real-ip", "x-client-ip"} for name in request.headers)
+    if (os.environ.get("RESUMEX_REVIEW_MODE") != "local" or len(token) < 32 or not reviewer
+            or forwarded or not request.client or request.client.host not in {"127.0.0.1", "::1"}):
+        raise HTTPException(404, "Reviewer mode is unavailable.")
+    if not secrets.compare_digest(authorization.encode(), ("Bearer " + token).encode()):
+        raise HTTPException(401, "Reviewer authorization required.", headers={"WWW-Authenticate": "Bearer"})
+    return reviewer
+
 
 class ReviewDecision(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -265,3 +388,67 @@ async def analyze_resume(
         # Never echo exception text: it may contain file paths or résumé content.
         logger.error("Analysis failed unexpectedly: %s", type(error).__name__)
         raise HTTPException(500, "The analysis failed unexpectedly. Please try again.") from None
+
+
+@app.post("/api/copilot/chat")
+async def copilot_chat(
+    message: str = Form(..., max_length=copilot_agent.MAX_MESSAGE_CHARS * 2),
+    active_role_id: str | None = Form(default=None),
+    history: str | None = Form(default=None, max_length=30000),
+    custom_jd_summary: str | None = Form(default=None, max_length=15000),
+    use_llm: bool = Form(default=True),
+    resume: UploadFile | None = File(default=None),
+):
+    """Stateless Career Copilot chat backed by deterministic ResumeX tools."""
+    parsed_history = None
+    if history is not None and history.strip():
+        try:
+            loaded_history = json.loads(history)
+        except json.JSONDecodeError:
+            raise HTTPException(422, "Invalid conversation history format.") from None
+        if not isinstance(loaded_history, list):
+            raise HTTPException(422, "Conversation history must be a list.")
+        parsed_history = loaded_history
+
+    parsed_jd_summary = None
+    if custom_jd_summary is not None and custom_jd_summary.strip():
+        try:
+            loaded_jd = json.loads(custom_jd_summary)
+        except json.JSONDecodeError:
+            raise HTTPException(422, "Invalid job description summary format.") from None
+        if not isinstance(loaded_jd, dict):
+            raise HTTPException(422, "Job description summary must be an object.")
+        parsed_jd_summary = loaded_jd
+
+    resume_bytes = None
+    resume_suffix = None
+    resume_text = None
+    if resume is not None and (resume.filename or "").strip():
+        resume_bytes, resume_suffix = await _read_upload(resume)
+        try:
+            resume_text = await run_in_threadpool(analysis.read_resume_text, resume_bytes, resume_suffix)
+        except analysis.AnalysisError as error:
+            raise HTTPException(error.status_code, error.message) from None
+
+    role_id = active_role_id.strip() if active_role_id and active_role_id.strip() in profile_matching.DEFINITIONS else None
+    ctx = CopilotContext(
+        resume_text=resume_text,
+        resume_bytes=resume_bytes,
+        resume_suffix=resume_suffix,
+        active_role_id=role_id,
+        custom_jd_summary=parsed_jd_summary,
+    )
+    try:
+        return await run_in_threadpool(
+            copilot_agent.run_copilot_agent,
+            message,
+            ctx,
+            history=parsed_history,
+            use_llm=use_llm,
+        )
+    except analysis.AnalysisError as error:
+        logger.info("Copilot stopped: %s", error.category)
+        raise HTTPException(error.status_code, error.message) from None
+    except Exception as error:
+        logger.error("Copilot failed unexpectedly: %s", type(error).__name__)
+        raise HTTPException(500, "Copilot failed unexpectedly. Please try again.") from None

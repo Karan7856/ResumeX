@@ -7,8 +7,12 @@ import re
 from app import analysis
 from app.scoring import score_candidate
 
-# No private publication identifiers ship with this edition.
-REVIEWED_ROLES: tuple[str, ...] = ()
+REVIEWED_ROLES = (
+    "f5556a953bffa1e7a08bd310ea4891a2de9a225c55cbfb90c93323e8a51a45e9:role:2",
+    "d92a811a2cdfa74c5bd1c41c4e14fa6158d8fab9028eeb29a11111e2317bc42c:role:3",
+    "14f2bc58c3180514e1291ef0a3759dcfa4e69c7832d20758dad1ffcd9e448ed9:role:1",
+    "d912bcf91c963d1c737f5165f7ec1749e248921e924991f8526c414638869a02:role:2",
+)
 
 
 def checklist(detail):

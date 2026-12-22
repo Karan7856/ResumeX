@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowDownRight, ArrowRight, Check, Circle, CircleCheck, CircleDot, ClipboardList, Code2, FileText, Route, Search, ShieldCheck, Target } from 'lucide-react'
 import { validateFile } from './analysis.js'
 
@@ -20,13 +20,16 @@ const evidenceStates = [
   ['Missing evidence', 'neutral', Circle, criterion => !criterion.points],
 ]
 
-export default function MatchWorkspace({ api, profiles, profile, choose, children }) {
+export default function MatchWorkspace({ api, profiles, profile, choose, onContextChange, children }) {
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [hybridOptIn, setHybridOptIn] = useState(false)
+  useEffect(() => {
+    if (profile) onContextChange?.({ roleId: profile.id, roleLabel: profile.label, file })
+  }, [profile, file, onContextChange])
   function pick(next) {
     if (busy || next === undefined) return
     const problem = next ? validateFile(next) : ''

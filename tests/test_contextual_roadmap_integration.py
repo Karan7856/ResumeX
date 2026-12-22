@@ -71,6 +71,20 @@ class ContextualRoadmapIntegrationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("contextual_topics", response.json()["learning"])
 
+    def test_stack_before_activity_preserves_named_roadmap_project(self):
+        content = make_docx([
+            "Projects", "Invoice Tracker | GitHub", "Tech Stack: PostgreSQL",
+            "Built REST endpoints using FastAPI to manage invoices.",
+        ])
+        before = self.upload("full-stack", content, "0")
+        after = self.upload("full-stack", content, "1")
+        self.assertEqual({k: v for k, v in before.items() if k != "learning"},
+                         {k: v for k, v in after.items() if k != "learning"})
+        project, = after["learning"]["full_stack_preparation"]["projects"]
+        self.assertEqual(project["title"], "Invoice Tracker")
+        self.assertEqual(set(project["tools"]), {"postgresql", "fastapi"})
+        self.assertTrue(project["backendProof"])
+
     def test_wrapped_stack_and_ambiguous_projects_preserve_advanced_gaps(self):
         role = "ai-ml:rag"
         content = make_pdf([

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import CopilotDrawer from './CopilotDrawer.jsx'
 import PlacementPicker from './PlacementPicker.jsx'
 import PlacementReviewer from './PlacementReviewer.jsx'
 import PlacementRoleBrowser from './PlacementRoleBrowser.jsx'
-import { AlertCircle, ArrowRight, BriefcaseBusiness, CircleCheck, FileSearch, FileText, Lightbulb, RotateCcw, ShieldCheck, Target, X } from 'lucide-react'
+import { AlertCircle, ArrowRight, BriefcaseBusiness, CircleCheck, FileSearch, FileText, Lightbulb, RotateCcw, ShieldCheck, Sparkles, Target, X } from 'lucide-react'
 import { UploadField } from './WorkspaceUi.jsx'
 import {
   adviceNote, breakdownRows, evidenceDetail, evidenceSections, experienceLine, recommendationSections,
@@ -30,9 +31,24 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
+  const [copilotOpen, setCopilotOpen] = useState(false)
+  const [drawerFile, setDrawerFile] = useState(null)
+  const [pickerContext, setPickerContext] = useState({ roleId: 'full-stack', roleLabel: 'Full-Stack Developer', file: null })
 
   const activeRequest = useRef(null)
   const resultsPanel = useRef(null)
+  const copilotTriggerRef = useRef(null)
+  const handlePickerContext = useCallback((next) => {
+    setPickerContext(prev => (
+      prev.roleId === next.roleId && prev.roleLabel === next.roleLabel && prev.file === next.file
+        ? prev
+        : next
+    ))
+  }, [])
+  const closeCopilot = useCallback(() => {
+    setCopilotOpen(false)
+    window.setTimeout(() => copilotTriggerRef.current?.focus(), 0)
+  }, [])
   useEffect(() => {
     if (result && window.matchMedia('(max-width: 880px)').matches) resultsPanel.current?.focus()
   }, [result])
@@ -85,19 +101,47 @@ export default function App() {
     }
   }
 
+  const copilotContext = mode === 'manual'
+    ? {
+        mode: 'manual',
+        roleId: '',
+        roleLabel: role.trim() || 'Custom JD',
+        file: file || drawerFile,
+        customJdResult: result,
+      }
+    : {
+        mode,
+        roleId: pickerContext.roleId,
+        roleLabel: pickerContext.roleLabel,
+        file: mode === 'placement' ? (pickerContext.file || drawerFile) : (drawerFile || pickerContext.file),
+        customJdResult: null,
+      }
+
   return <div className="app">
     <header className="topbar">
       <div className="brand"><span className="brand-mark"><FileSearch size={21} aria-hidden="true"/></span><span>Resume<span className="brand-x">X</span></span></div>
-      <nav className="placement-mode" aria-label="ResumeX mode">
-        <button type="button" className="ghost" aria-pressed={mode === 'placement'} onClick={() => selectMode('placement')}><Target size={16} aria-hidden="true"/> Résumé analysis</button>
-        <button type="button" className="ghost" aria-pressed={mode === 'manual'} onClick={() => selectMode('manual')}><FileText size={16} aria-hidden="true"/> Custom JD</button>
-        <button type="button" className="ghost" aria-pressed={mode === 'jd-roles'} onClick={() => selectMode('jd-roles')}><BriefcaseBusiness size={16} aria-hidden="true"/> Placement insights</button>
-      </nav>
+      <div className="topbar-controls">
+        <nav className="placement-mode" aria-label="ResumeX mode">
+          <button type="button" className="ghost" aria-pressed={mode === 'placement'} onClick={() => selectMode('placement')}><Target size={16} aria-hidden="true"/> Résumé analysis</button>
+          <button type="button" className="ghost" aria-pressed={mode === 'manual'} onClick={() => selectMode('manual')}><FileText size={16} aria-hidden="true"/> Custom JD</button>
+          <button type="button" className="ghost" aria-pressed={mode === 'jd-roles'} onClick={() => selectMode('jd-roles')}><BriefcaseBusiness size={16} aria-hidden="true"/> Placement insights</button>
+        </nav>
+        <button
+          ref={copilotTriggerRef}
+          type="button"
+          className="ghost copilot-toggle"
+          aria-expanded={copilotOpen}
+          onClick={() => setCopilotOpen(open => !open)}
+        >
+          <Sparkles size={15} aria-hidden="true"/>
+          <span>Ask Copilot</span>
+        </button>
+      </div>
     </header>
-    {mode === 'placement' && <PlacementPicker api={API} />}
+    <div hidden={mode !== 'placement'}><PlacementPicker api={API} onContextChange={handlePickerContext} /></div>
     {mode === 'jd-roles' && <PlacementRoleBrowser api={API} />}
     <main className="layout manual-layout" hidden={mode !== 'manual'}>
-      <header className="match-intro workspace-intro"><h1>Custom JD analysis</h1><p>Compare your résumé with the requirements of a specific job posting.</p></header>
+      <header className="match-intro workspace-intro"><span className="hero-eyebrow">Single-Pass Extraction · Deterministic Match</span><h1>Custom JD analysis</h1><p>Compare your résumé with the requirements of a specific job posting.</p></header>
       <form className="card input-card" onSubmit={submit}>
         <div className="panel-heading"><span className="section-icon"><FileText size={19}/></span><h2>Résumé and job description</h2></div>
         <UploadField file={file} onFile={choose}/>
@@ -117,6 +161,13 @@ export default function App() {
         {result ? <Results result={result} onReset={() => setResult(null)} /> : <EmptyState busy={busy} />}
       </section>
     </main>
+    <CopilotDrawer
+      api={API}
+      open={copilotOpen}
+      onClose={closeCopilot}
+      context={copilotContext}
+      onAttachFile={setDrawerFile}
+    />
   </div>
 }
 

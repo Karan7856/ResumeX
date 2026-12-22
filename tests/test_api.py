@@ -119,7 +119,8 @@ class AnalyzeApiTests(unittest.TestCase):
                 response = getattr(self.client, method)(path, headers=recruiter_header)
                 self.assertIn(response.status_code, (404, 405))
         paths = set(self.api.app.openapi()["paths"])
-        self.assertEqual(paths, {"/api/health", "/api/analyze", "/api/placement/roles",
+        self.assertEqual(paths, {"/api/health", "/api/analyze", "/api/copilot/chat", "/api/placement/roles",
+                                 "/api/placement/stats",
                                  "/api/placement/reviewed-roles", "/api/placement/roles/{role_id}/analyze",
                                  "/api/placement/target-roles", "/api/placement/target-roles/{target_id}/analyze",
                                  "/api/placement/roles/{role_id}", "/api/placement/review/export",

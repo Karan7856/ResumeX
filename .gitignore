@@ -77,3 +77,18 @@ temp/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Internal session/assistant memory notes (kept local)
+/PROJECT_CONTEXT.md
+/DEVELOPMENT_PROGRESS.md
+/LEARNING_PROGRESS.md
+/NEXT_TASKS.md
+
+# Personal study handbooks, lab archives, and internal dev audit reports
+/docs/ResumeX-*.md
+/docs/ResumeX-*.zip
+/docs/phase-2b-*.md
+/docs/phase-2b-*.csv
+/docs/phase-2c-*.md
+/docs/final-*.md
+/docs/universal-roadmap-intelligence-report.md

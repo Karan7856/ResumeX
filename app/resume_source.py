@@ -136,7 +136,8 @@ def _blocks(locations):
                 "certifications", "certificates", "technical skills", "skills",
             } else None
         body = BULLET_START.sub("", value)
-        stack = bool(STACK_LABEL.match(body) or PROJECT_STACK.match(body) or
+        explicit_stack = bool(STACK_LABEL.match(body) or PROJECT_STACK.match(body))
+        stack = bool(explicit_stack or
                      (stack_wrap and not heading and not BULLET_START.match(value) and not ACTION_START.match(value)
                       and not LINK_HEADING.search(value) and not DATE_MARKER.search(value)
                       and stack_continuation_line(value)))
@@ -176,7 +177,14 @@ def _blocks(locations):
                                   page=page, paragraph=paragraph, section=section, entry_anchor=anchor))
         if stack:
             stack_wrap = value.endswith(",") and bool(anchor)
-            if not stack_wrap:
+            following = locations[index + 1] if index + 1 < len(locations) else None
+            # A stack can introduce implementation bullets under the same project heading.
+            leads_into_activity = (
+                explicit_stack and section == "projects" and anchor and following
+                and following[3] == container
+                and ACTION_START.match(BULLET_START.sub("", normalize(following[0])))
+            )
+            if not stack_wrap and not leads_into_activity:
                 anchor = None
     return tuple(blocks)
 
