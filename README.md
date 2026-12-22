@@ -86,6 +86,21 @@ Read more in [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md), [docs/archi
 | **Icons** | lucide-react | `1.65.0` |
 | **PDF Export** | pdfmake | `0.2.23` |
 
+### AI Agent Tech Stack (ResumeX Copilot)
+
+ResumeX Copilot is built as a **custom, zero-framework tool-calling agent** (no LangChain or LangGraph dependency overhead), giving full control over determinism, step budgets, privacy, and testability:
+
+| Agent Layer | Stack & Implementation |
+|---|---|
+| **LLM & Function Calling** | **Groq Python SDK (`1.7.0`)** calling **`openai/gpt-oss-120b`** (`temperature=0`, OpenAI-compatible JSON Schema `tools` & `tool_choice="auto"`) |
+| **Agent Loop & Budgets** | Custom bounded Python orchestration loop (`app/copilot_agent.py`) enforcing `MAX_AGENT_STEPS = 4`, `MAX_TOOL_CALLS = 6`, malformed-JSON recovery, and final step-budget synthesis |
+| **Safety & Privacy** | Regex PII redaction (`redact_pii`: name, email, phone incl. `+CC XXXXX XXXXX`, URLs), history sanitization, and untrusted-data prompt-injection boundaries |
+| **Offline Deterministic Fallback** | Pure-Python intent router calling the exact same 7 tools with zero LLM requests when **Local tools** mode is selected or Groq is unavailable |
+| **Tool Layer (7 Read-Only Tools)** | **Python `3.10`** · **Pydantic `2.14.2`** (`CandidateProfile`, `EvidenceValidator`) · **pypdf `6.21.4`** & **python-docx `1.2.0`** (`SourceBlock` provenance) · **`functools.lru_cache`** placement analytics |
+| **Stateless API Transport** | **FastAPI `0.162.0`** · **Uvicorn `0.54.0`** · **`python-multipart 0.0.32`** (`POST /api/copilot/chat` via `run_in_threadpool`, zero stored chat/upload history) |
+| **Agent UI & Rendering** | **React `19.3.1`** · **Vite `8.3.5`** · **Tailwind CSS `4.3.3`** · **`lucide-react 1.65.0`** · custom XSS-safe Markdown table parser (`parseMessageBlocks`), `AbortController`, and collapsible **Tools used** traces |
+| **Agent Testing** | Python **`unittest`** · FastAPI **`TestClient` (`httpx 0.28.1`)** · multi-turn **`ScriptedGroqClient`** mock harness · Node **`node --test`** |
+
 ---
 
 ## Complete Installation & Run Guide
