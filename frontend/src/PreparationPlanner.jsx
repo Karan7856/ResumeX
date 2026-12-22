@@ -8,7 +8,7 @@ import LearningPreferenceForm from './LearningPreferenceForm.jsx'
 import { StatusBadge } from './WorkspaceUi.jsx'
 import { preferenceLabels, preferenceResourceLabel, preferenceSourceLabel, recommendedPreference, roadmapLabels } from './learningPreferences.js'
 
-const preferencesEnabled = import.meta.env.VITE_RESUMEX_DUAL_ROADMAP === '1'
+const preferencesEnabled = import.meta.env.VITE_RESUMEX_DUAL_ROADMAP !== '0'
 const validHours = value => Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 40
 
 const evidenceStyles = { applied: ['good', Check], listed: ['warn', CircleDot], missing: ['neutral', Circle], related: ['brand', GitBranch], partial: ['brand', CircleDot] }

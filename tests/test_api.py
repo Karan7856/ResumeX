@@ -179,6 +179,19 @@ class AnalyzeApiTests(unittest.TestCase):
             self.assertEqual(detail.status_code, 200, detail.text)
             self.assertEqual(detail.json()["id"], first_id)
 
+            profiles = self.client.get("/api/placement/skill-profiles")
+            self.assertEqual(profiles.status_code, 200, profiles.text)
+            self.assertGreater(profiles.json()["files_scanned"], 0)
+
+        with patch.object(self.api, "_can_use_catalogue_snapshot", return_value=True):
+            targets = self.client.get("/api/placement/target-roles")
+            self.assertEqual(targets.status_code, 200, targets.text)
+            tbody = targets.json()
+            self.assertEqual(len(tbody["roles"]), 4)
+            self.assertEqual(len(tbody["preparation_roles"]), 5)
+            self.assertEqual(self.client.get("/api/placement/roles").status_code, 200)
+            self.assertEqual(self.client.get("/api/placement/reviewed-roles").status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()

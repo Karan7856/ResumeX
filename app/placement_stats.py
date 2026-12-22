@@ -442,6 +442,18 @@ def load_snapshot_discovered_roles(snapshot_path: Path | None = None) -> tuple[d
     return roles, files_scanned
 
 
+def load_snapshot_section(section: str, snapshot_path: Path | None = None) -> Any:
+    path = Path(snapshot_path) if snapshot_path is not None else DEFAULT_SNAPSHOT
+    if not path.is_file():
+        return None
+    try:
+        stat = path.stat()
+        payload = _load_snapshot_payload(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return None
+    return payload.get(section)
+
+
 def load_placement_records(
     catalogue_path: Path | None = None,
     *,

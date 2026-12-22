@@ -29,7 +29,7 @@ In its local authorized placement workspace, ResumeX analyzes **757 deduplicated
 - **Data & Business:** Data Analyst / BI Analyst, Data Engineer, Data Scientist, Sales & Business Development Associate
 - **AI / ML Specialties (8 tracks):** Applied AI, Generative AI / LLM & RAG, AI Agent Engineer, NLP, Speech & Voice AI, Computer Vision, Machine Learning, and MLOps
 
-> **Privacy Note:** No raw university HTML notices, personal resumes, API keys, or SQLite review databases are included in this public repository. Instead, a compact, PII-sanitized snapshot (`app/data/campus_placement_snapshot.json.gz` — `156.4 KB`, **757 drives / 564 companies / 368 roles**, scrubbed of emails, phone numbers, URLs, drive codes, and `.htm` paths) is bundled so public clones and the live Vercel deployment work out of the box across all 17 career roles, dual roadmaps, Copilot, and Placement insights.
+> **Privacy Note:** No raw university HTML notices, personal resumes, API keys, or SQLite review databases are included in this public repository. Instead, a compact, PII-sanitized snapshot (`app/data/campus_placement_snapshot.json.gz` — `182.3 KB`, **757 drives / 564 companies / 368 roles / 4 reviewed benchmarks / 5 preparation guides**, scrubbed of emails, phone numbers, URLs, drive codes, and `.htm` paths) is bundled so public clones and the live Vercel deployment work 100% out of the box across every tab and feature.
 
 ---
 
@@ -223,7 +223,7 @@ ResumeX ships with an all-in-one Vercel configuration (`vercel.json` + `api/inde
 2. Keep **Root Directory** as `./` and change **Application Preset** from `Services` to **`Other`** — `vercel.json` handles the frontend build (`frontend/dist`) and routes `/api/*` to `api/index.py`.
 3. Under **Settings → Environment Variables**, add `GROQ_API_KEY` (and click **Redeploy** if added after the initial build) to enable Custom JD analysis and Copilot **AI Agent** mode.
 
-> **Campus dataset & upload limit on Vercel:** A compact, PII-sanitized snapshot of the LPU campus placement dataset (**757 drives / 564 companies / 368 roles**, `156.4 KB`) is bundled at `app/data/campus_placement_snapshot.json.gz` so **Placement insights** and Copilot placement queries work live on Vercel while raw HTML notices remain private/gitignored. Refresh it locally anytime with `python scripts/export_campus_snapshot.py`. Note that Vercel serverless functions cap request bodies at **4.5 MB** (vs. **10 MB** locally or in Docker).
+> **Campus dataset & upload limit on Vercel:** A compact, PII-sanitized snapshot of the LPU campus placement dataset (**757 drives / 564 companies / 368 roles / 4 reviewed benchmarks / 5 preparation guides**, `182.3 KB`) is bundled at `app/data/campus_placement_snapshot.json.gz` so **Placement insights**, **Placement evidence and reading**, **Reviewed placement checks**, and **Copilot placement queries** all work live on Vercel while raw HTML notices remain private/gitignored. Refresh it locally anytime with `python scripts/export_campus_snapshot.py`. Note that Vercel serverless functions cap request bodies at **4.5 MB** (vs. **10 MB** locally or in Docker).
 
 ---
 
@@ -270,9 +270,9 @@ Uploads accept text-based **PDF** and **DOCX** up to **10 MB**, validated by ext
 
 ## Private LPU Placement Data Setup (Optional)
 
-A public clone (and the live Vercel deployment) works out of the box — including **Package & Role Explorer** (`/api/placement/stats`), **Browse Placement Roles** (`/api/placement/discovered-roles`), and **Copilot placement queries** — using the bundled PII-sanitized snapshot at `app/data/campus_placement_snapshot.json.gz`.
+A public clone (and the live Vercel deployment) works **100% out of the box** — including **Package & Role Explorer** (`/api/placement/stats`), **Browse Placement Roles** (`/api/placement/discovered-roles`), **Placement evidence and reading** (`/api/placement/skill-profiles`), **Reviewed placement checks & preparation guides** (`/api/placement/target-roles`), and **Copilot placement queries** — using the bundled PII-sanitized snapshot at `app/data/campus_placement_snapshot.json.gz`.
 
-For **human-reviewed single-posting checklist scoring**, local reviewer administration, or regenerating the snapshot after downloading new campus HTML notices (`python scripts/export_campus_snapshot.py`), an authorized custodian places these gitignored assets locally:
+Only local human-review administration (`#placement-review`) or regenerating `app/data/campus_placement_snapshot.json.gz` after downloading new campus HTML notices (`python scripts/export_campus_snapshot.py`) requires placing these gitignored custodian assets locally:
 
 | Local Path | Purpose |
 |---|---|
@@ -285,7 +285,7 @@ For **human-reviewed single-posting checklist scoring**, local reviewer administ
 | `job_descriptions/portal_extra/` | Optional additional downloaded HTML notices (auto-merged & semantically deduplicated by `app/placement_stats.py`) |
 | `outputs/placement_review/approval-ledger-v1.sqlite3` | Local human approval ledger |
 
-Without these private Phase-F custodian files, only the reviewed checklist endpoints (`/api/placement/target-roles`, `/api/placement/roles/{id}/analyze`) return `503` while Resume analysis, Roadmaps, Custom JD, Placement insights, and Copilot continue working normally. For local reviewer administration, see [docs/placement-evidence-review.md](docs/placement-evidence-review.md).
+For local reviewer administration details, see [docs/placement-evidence-review.md](docs/placement-evidence-review.md).
 
 ---
 
@@ -374,7 +374,7 @@ ResumeX/
 - **Frontend cannot reach backend:** Confirm `http://127.0.0.1:8022/api/health` responds `{"status":"ok"}`. Restart Vite after changing `VITE_API_URL`.
 - **Port `8022` or `5173` already in use:** Stop the existing process occupying the port before restarting.
 - **Copilot says `Local fallback`:** Either `GROQ_API_KEY` is not set (locally in `.env` or on Vercel under **Settings → Environment Variables → Redeploy**), the quota is exhausted, or Groq was unreachable. Deterministic local tools still answer accurately.
-- **`/api/placement/target-roles` returns `503` in Network DevTools:** Expected when optional private Phase-F custodian files are absent (the UI handles it silently while **Placement insights** and all 17 career roles work out of the box from the bundled sanitized snapshot).
+- **Refreshing campus placement data:** Drop new HTML notices into `job_descriptions/portal_extra/` and run `python scripts/export_campus_snapshot.py` to rebuild `app/data/campus_placement_snapshot.json.gz`.
 
 ---
 

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app import placement_stats
+from app import api, placement_scoring, placement_stats
 from app.placement_discovered_roles import discovered_roles
 
 OUT_PATH = ROOT / "app" / "data" / "campus_placement_snapshot.json.gz"
@@ -34,13 +34,35 @@ _CONTACT_LINE_RE = re.compile(
     re.I,
 )
 
+_PRESERVE_EXACT_KEYS = {
+    "id",
+    "role_id",
+    "family_id",
+    "notice_id",
+    "observation_id",
+    "publication_id",
+    "version",
+    "checklist_version",
+    "kind",
+    "status",
+    "human_review_status",
+    "location_convention",
+    "strength",
+    "relationship",
+    "alternative_group_id",
+    "alternative_branch",
+    "skill",
+    "label",
+    "criterion_ids",
+}
+_BLANK_STR_KEYS = {"source_filename", "filename", "source_relative_path", "source_sha256"}
+_NULL_KEYS = {"drive_code"}
+
 
 def _strip_phone(match: re.Match[str]) -> str:
     raw = match.group(0)
     digits = re.sub(r"\D", "", raw)
-    # Keep non-phone values (dates, long INR amounts like "12,00,000" have 7 digits, etc.)
     if 10 <= len(digits) <= 13:
-        # Preserve salary figures formatted with commas/decimals inside INR context only if < 10 digits.
         return " "
     return raw
 
@@ -68,6 +90,25 @@ def _sanitize_text(text: str | None, max_len: int | None = None) -> str:
 
 def _sanitize_inline(text: str | None, max_len: int | None = None) -> str:
     return re.sub(r"\s+", " ", _sanitize_text(text, max_len=max_len)).strip()
+
+
+def _sanitize_tree(value: Any, key: str | None = None) -> Any:
+    if key in _BLANK_STR_KEYS:
+        return ""
+    if key in _NULL_KEYS:
+        return None
+    if isinstance(value, dict):
+        return {k: _sanitize_tree(v, k) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_sanitize_tree(item, key) for item in value]
+    if isinstance(value, str):
+        if key in _PRESERVE_EXACT_KEYS:
+            return value
+        if key == "url":
+            # Keep legitimate external curriculum reference URLs if any, strip internal LPU portal links.
+            return "" if "lpu.in" in value.lower() else value
+        return _sanitize_text(value, max_len=1400)
+    return value
 
 
 def _sanitize_record(rec: dict[str, Any]) -> dict[str, Any]:
@@ -136,11 +177,23 @@ def main() -> None:
     records = [_sanitize_record(r) for r in raw_records]
     clean_roles = _sanitize_roles(raw_roles)
 
+    target_roles_payload = _sanitize_tree(api.target_roles())
+    placement_roles_payload = _sanitize_tree(api.placement_roles())
+    reviewed_roles_payload = _sanitize_tree(api.reviewed_roles())
+    reviewed_role_details = {
+        rid: _sanitize_tree(api.placement_role(rid))
+        for rid in placement_scoring.REVIEWED_ROLES
+    }
+
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "files_scanned": files_scanned,
         "records": records,
         "discovered_roles": clean_roles,
+        "target_roles": target_roles_payload,
+        "placement_roles": placement_roles_payload,
+        "reviewed_roles": reviewed_roles_payload,
+        "reviewed_role_details": reviewed_role_details,
     }
     serialized = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     _self_check(serialized)
@@ -155,7 +208,9 @@ def main() -> None:
     print(
         f"Wrote {OUT_PATH.relative_to(ROOT)} ({size_kb:.1f} KB): "
         f"{len(records)} records, {unique_companies} unique companies, "
-        f"{len(clean_roles)} discovered roles ({files_scanned} source notices)."
+        f"{len(clean_roles)} discovered roles ({files_scanned} source notices), "
+        f"{len(target_roles_payload.get('roles', []))} reviewed benchmarks, "
+        f"{len(target_roles_payload.get('preparation_roles', []))} preparation guides."
     )
 
 

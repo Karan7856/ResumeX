@@ -14,8 +14,11 @@ import {
 } from './copilot.js'
 
 function renderInline(text, keyPrefix) {
-  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g)
+  const parts = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|<br\s*\/?>)/gi)
   return parts.map((part, index) => {
+    if (/^<br\s*\/?>$/i.test(part)) {
+      return <br key={`${keyPrefix}-${index}`} />
+    }
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return <strong key={`${keyPrefix}-${index}`}>{part.slice(2, -2)}</strong>
     }

@@ -81,7 +81,7 @@ export default function PlacementPicker({ api, onContextChange }) {
       <ul>{profile.core.map(skill => <li key={skill}>{skill}</li>)}</ul>
       <h3>Good to have</h3>
       <ul>{profile.good_to_have.map(skill => <li key={skill}>{skill}</li>)}</ul>
-      {profile.evidence.map(evidence => <details key={evidence.source_filename}>
+      {profile.evidence.map((evidence, index) => <details key={`${evidence.company}-${evidence.source_filename || index}`}>
         <summary>{evidence.company}</summary>
         <Citations citations={[evidence]} />
       </details>)}
@@ -96,7 +96,7 @@ function SkillProfile({ profile }) {
     {profile.campus_skills.length === 0 && <p>No skills were found in the available role-specific notice text.</p>}
     {profile.campus_skills.map(skill => <details key={skill.id}>
       <summary>{skill.label} · {skill.notice_count} {skill.notice_count === 1 ? 'notice' : 'notices'}</summary>
-      {skill.evidence.map(source => <blockquote className="placement-citation" key={source.filename}>
+      {skill.evidence.map((source, index) => <blockquote className="placement-citation" key={`${source.company || 'src'}-${source.filename || index}`}>
         <p className="muted small">{evidenceCategory(source)}</p>
         <p>{source.quote}</p>
         <footer className="muted small">{[source.company, source.title, source.drive_code || source.filename].filter(Boolean).join(' · ')}</footer>
@@ -113,8 +113,8 @@ function SkillProfile({ profile }) {
 function Citations({ citations }) {
   return citations.map((cite, index) => <blockquote className="placement-citation" key={index}>
     <p>{cite.quote}</p>
-    <footer className="muted small">{cite.source_filename} · visible-text {cite.start_line === cite.end_line
-      ? `line ${cite.start_line}` : `lines ${cite.start_line}–${cite.end_line}`}</footer>
+    <footer className="muted small">{[cite.source_filename, `visible-text ${cite.start_line === cite.end_line
+      ? `line ${cite.start_line}` : `lines ${cite.start_line}–${cite.end_line}`}`].filter(Boolean).join(' · ')}</footer>
   </blockquote>)
 }
 

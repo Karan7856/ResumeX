@@ -80,8 +80,20 @@ def _read_placement_catalogue():
         raise HTTPException(503, "The placement catalogue is temporarily unavailable.") from None
 
 
+def _snapshot_path() -> Path:
+    return ROOT / "app" / "data" / "campus_placement_snapshot.json.gz"
+
+
+def _can_use_catalogue_snapshot() -> bool:
+    return not (ROOT / PHASE_F / "build-manifest.json").exists() and _snapshot_path().is_file()
+
+
 @app.get("/api/placement/roles")
 def placement_roles():
+    if _can_use_catalogue_snapshot():
+        snap = placement_stats.load_snapshot_section("placement_roles", _snapshot_path())
+        if isinstance(snap, dict):
+            return snap
     return _read_placement_catalogue().listing()
 
 
@@ -135,6 +147,10 @@ def placement_discovered_roles():
 @app.get("/api/placement/skill-profiles")
 def placement_skill_profiles():
     roles, file_count = discovered_roles(ROOT / "job_descriptions/portal_2027")
+    if file_count == 0 and not roles:
+        snap = placement_stats.load_snapshot_discovered_roles(_snapshot_path())
+        if snap is not None:
+            roles, file_count = snap
     profiles = target_skill_profiles(roles)
     for profile in profiles:
         if "specialties" in profile:
@@ -182,6 +198,12 @@ def placement_discovered_role(role_id: str):
 
 @app.get("/api/placement/roles/{role_id}")
 def placement_role(role_id: str):
+    if _can_use_catalogue_snapshot():
+        details = placement_stats.load_snapshot_section("reviewed_role_details", _snapshot_path())
+        if isinstance(details, dict):
+            if role_id in details:
+                return details[role_id]
+            raise HTTPException(404, "This placement role is unavailable.")
     catalogue = _read_placement_catalogue()
     try:
         detail = catalogue.detail(role_id, review_store().history(role_id)) if role_id in catalogue.roles else None
@@ -197,6 +219,10 @@ def placement_role(role_id: str):
 
 @app.get("/api/placement/reviewed-roles")
 def reviewed_roles():
+    if _can_use_catalogue_snapshot():
+        snap = placement_stats.load_snapshot_section("reviewed_roles", _snapshot_path())
+        if isinstance(snap, dict):
+            return snap
     catalogue = _read_placement_catalogue()
     eligible = []
     for role_id in placement_scoring.REVIEWED_ROLES:
@@ -255,6 +281,10 @@ def _eligible_target_roles():
 
 @app.get("/api/placement/target-roles")
 def target_roles():
+    if _can_use_catalogue_snapshot():
+        snap = placement_stats.load_snapshot_section("target_roles", _snapshot_path())
+        if isinstance(snap, dict):
+            return snap
     roles = list(_eligible_target_roles())
     return {"roles": roles, "preparation_roles": preparation_roles(_read_placement_catalogue())}
 
@@ -262,7 +292,12 @@ def target_roles():
 @app.post("/api/placement/target-roles/{target_id}/analyze")
 async def analyze_target_role(target_id: str, resume: UploadFile = File(...), checklist_version: str = Form(...)):
     def current():
-        target = next((role for role in _eligible_target_roles() if role["id"] == target_id), None)
+        if _can_use_catalogue_snapshot():
+            snap = placement_stats.load_snapshot_section("target_roles", _snapshot_path())
+            snap_roles = snap.get("roles", ()) if isinstance(snap, dict) else ()
+            target = next((role for role in snap_roles if role["id"] == target_id), None)
+        else:
+            target = next((role for role in _eligible_target_roles() if role["id"] == target_id), None)
         if target is None or target["checklist"]["version"] != checklist_version:
             raise HTTPException(409, "The reviewed checklist is unavailable or has changed. Refresh the roles.")
         return target["checklist"]
