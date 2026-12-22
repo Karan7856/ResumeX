@@ -370,7 +370,7 @@ export default function CopilotDrawer({ api, open, onClose, context, onAttachFil
                     )}
                     {msg.fallbackReason === 'groq_unavailable' && (
                       <p className="small muted copilot-fallback-note">
-                        Groq was unavailable for this turn, so ResumeX answered using local deterministic tools.
+                        Groq was rate-limited or temporarily unavailable for this turn, so ResumeX answered using local deterministic tools.
                       </p>
                     )}
                   </details>
@@ -383,7 +383,7 @@ export default function CopilotDrawer({ api, open, onClose, context, onAttachFil
         {busy && (
           <div className="copilot-bubble copilot-bubble-assistant copilot-thinking" role="status">
             <span className="spinner large" aria-hidden="true" />
-            <span>Running deterministic tools…</span>
+            <span>{useLlm ? 'Reasoning with AI Agent & tools…' : 'Running deterministic tools…'}</span>
           </div>
         )}
         <div ref={endRef} />

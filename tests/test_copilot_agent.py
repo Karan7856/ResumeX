@@ -390,6 +390,56 @@ class CopilotAgentTests(unittest.TestCase):
         self.assertEqual(mocked.call_args.kwargs["company_query"], "TCS")
         self.assertIn("No notice matching 'TCS'", res["reply"])
 
+    def test_rate_limit_fails_over_across_models_and_compacts_payload(self):
+        class RateLimitErr(Exception):
+            status_code = 429
+
+        ctx = _backend_ctx()
+        fake = ScriptedGroqClient([
+            RateLimitErr("429 Rate limit reached on primary"),
+            _make_response(tool_calls=[_make_tool_call("t1", "query_campus_placements", {"limit": 50})]),
+            _make_response(content="<think>hidden</think>Clean answer from failover model."),
+        ])
+        many_companies = [
+            {
+                "company": f"Corp {i}",
+                "titles": [f"Software Engineer Role {i}", "Extra Title"],
+                "min_lpa": 10.0,
+                "max_lpa": 12.0,
+                "stipend_monthly_inr": None,
+                "package_status": "parsed_lpa",
+                "raw_salary": "10-12 LPA very long text",
+                "engagement_type": "full-time",
+            }
+            for i in range(40)
+        ]
+        big_stats = {
+            "available": True,
+            "filters_applied": {"min_lpa": 10.0, "max_lpa": None, "strict_above": False, "role": None, "company": None, "min_stipend": None, "sort_by": "highest"},
+            "corpus_totals": {"total_notices": 757, "unique_companies": 564},
+            "matching_notices_count": 40,
+            "unique_companies_count": 40,
+            "package_summary": {"parsed_count": 40, "without_lpa_count": 0, "highest_lpa": 12.0, "lowest_lpa": 10.0, "median_lpa": 11.0, "average_lpa": 11.0},
+            "companies": many_companies,
+        }
+        with patch.object(copilot_tools, "query_placement_stats", return_value=big_stats):
+            res = copilot_agent.run_copilot_agent(
+                "How many companies came above 10 LPA?",
+                ctx,
+                use_llm=True,
+                client=fake,
+            )
+        self.assertEqual(res["mode"], "agent")
+        self.assertEqual(res["model_used"], "openai/gpt-oss-20b")
+        self.assertEqual(res["reply"], "Clean answer from failover model.")
+        self.assertEqual(fake.calls[0]["model"], "openai/gpt-oss-120b")
+        self.assertEqual(fake.calls[1]["model"], "openai/gpt-oss-20b")
+        self.assertEqual(fake.calls[2]["model"], "openai/gpt-oss-20b")
+        # Compacted tool output keeps at most 8 rows even when limit=50 was requested.
+        tool_payload = json.loads(fake.calls[2]["messages"][-1]["content"])
+        self.assertEqual(len(tool_payload["companies"]), 8)
+        self.assertEqual(tool_payload["omitted_company_rows"], 32)
+
 
 @unittest.skipUnless(HAS_API_STACK, "install FastAPI, python-multipart, and httpx to run API tests")
 class CopilotApiTests(unittest.TestCase):

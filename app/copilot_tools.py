@@ -649,17 +649,11 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "list_career_roles",
-            "description": (
-                "List all 17 built-in ResumeX career roles, or pass role_id to inspect one role's "
-                "100-point rubric weights and roadmap stages. Works without an uploaded resume."
-            ),
+            "description": "List all 17 career roles, or pass role_id for one role's 100-pt rubric & roadmap. No resume needed.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "role_id": {
-                        "type": "string",
-                        "description": "Optional role ID (e.g. 'backend', 'full-stack', 'ai-ml:rag').",
-                    },
+                    "role_id": {"type": "string", "description": "Optional role ID (e.g. 'backend', 'full-stack', 'ai-ml:rag')."},
                 },
                 "additionalProperties": False,
             },
@@ -669,17 +663,11 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "compare_all_roles",
-            "description": (
-                "Deterministically score the uploaded resume across all 17 career roles and rank "
-                "the best fits along with top missing criteria and points needed to reach 80."
-            ),
+            "description": "Score the uploaded resume deterministically across all 17 roles, returning top fits, gaps, and points to 80.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "top_n": {
-                        "type": "integer",
-                        "description": "How many top-ranked roles to return (1-17, default 5).",
-                    },
+                    "top_n": {"type": "integer", "description": "Top roles count (1-17, default 5)."},
                 },
                 "additionalProperties": False,
             },
@@ -689,21 +677,12 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "inspect_role_evidence",
-            "description": (
-                "Inspect deterministic criterion-level score, demonstrated/mentioned/missing status, "
-                "redacted resume excerpts, detected projects, and planned/uncertain notes for a role."
-            ),
+            "description": "Inspect criterion scores, demonstrated/mentioned/missing status, redacted excerpts, and projects for one role.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "role_id": {
-                        "type": "string",
-                        "description": "Optional target role ID; defaults to the user's active role.",
-                    },
-                    "criterion_id": {
-                        "type": "string",
-                        "description": "Optional criterion ID to focus on (e.g. 'rag', 'sql', 'testing').",
-                    },
+                    "role_id": {"type": "string", "description": "Optional role ID; defaults to active role."},
+                    "criterion_id": {"type": "string", "description": "Optional criterion ID filter (e.g. 'rag', 'sql')."},
                 },
                 "additionalProperties": False,
             },
@@ -713,20 +692,14 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "simulate_score_upgrade",
-            "description": (
-                "Run a read-only hypothetical what-if simulation showing how the deterministic score "
-                "changes if specific criteria move to 'listed' or 'applied'. Never mutates the official score."
-            ),
+            "description": "Preview hypothetical what-if score delta if criteria move to 'listed' or 'applied'. Read-only.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "role_id": {
-                        "type": "string",
-                        "description": "Optional target role ID; defaults to the user's active role.",
-                    },
+                    "role_id": {"type": "string", "description": "Optional role ID; defaults to active role."},
                     "upgrades": {
                         "type": "array",
-                        "description": "Optional list of hypothetical criterion upgrades. Omit to preview the top 2 highest-leverage gaps.",
+                        "description": "Optional criteria upgrades; omit for top 2 gaps.",
                         "items": {
                             "type": "object",
                             "properties": {
@@ -746,21 +719,12 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "get_study_and_project_plan",
-            "description": (
-                "Return prerequisite-ordered gap topics from the role roadmap, highest-weight missing "
-                "criteria, and reusable portfolio project opportunities from the resume."
-            ),
+            "description": "Return prerequisite-ordered gap topics, weighted missing criteria, and reusable resume projects for a role.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "role_id": {
-                        "type": "string",
-                        "description": "Optional target role ID; defaults to the user's active role.",
-                    },
-                    "max_items": {
-                        "type": "integer",
-                        "description": "Maximum number of priority topics to return (1-12, default 6).",
-                    },
+                    "role_id": {"type": "string", "description": "Optional role ID; defaults to active role."},
+                    "max_items": {"type": "integer", "description": "Max priority topics (1-12, default 6)."},
                 },
                 "additionalProperties": False,
             },
@@ -770,22 +734,12 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "generate_interview_prep_context",
-            "description": (
-                "Extract grounded interview probe targets strictly tied to verbatim project excerpts, "
-                "mentioned-only skills to verify, and missing foundational criteria."
-            ),
+            "description": "Get grounded interview probes tied to verbatim project excerpts, mentioned skills, and missing criteria.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "role_id": {
-                        "type": "string",
-                        "description": "Optional target role ID; defaults to the user's active role.",
-                    },
-                    "focus": {
-                        "type": "string",
-                        "enum": ["projects", "gaps", "mixed"],
-                        "description": "Focus area for interview probes (default 'mixed').",
-                    },
+                    "role_id": {"type": "string", "description": "Optional role ID; defaults to active role."},
+                    "focus": {"type": "string", "enum": ["projects", "gaps", "mixed"]},
                 },
                 "additionalProperties": False,
             },
@@ -796,47 +750,20 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "function": {
             "name": "query_campus_placements",
             "description": (
-                "Query local university placement notices by package threshold (LPA), monthly internship stipend, "
-                "role title/family (e.g. 'SDE', 'Data Analyst', 'AI/ML', 'Backend', 'QA'), or company name. "
-                "Returns exact unique company counts, total drive counts, package summary stats, and matching notices. "
-                "Works without an uploaded resume."
+                "Query campus placement notices by CTC (LPA), monthly stipend, role ('SDE', 'Data Analyst', 'AI/ML', etc.), "
+                "or company name. Returns unique company count, drive count, package summary, and top rows. No resume needed."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "min_lpa": {
-                        "type": "number",
-                        "description": "Minimum annual CTC in LPA (e.g. 10 for 10 LPA).",
-                    },
-                    "max_lpa": {
-                        "type": "number",
-                        "description": "Maximum annual CTC in LPA.",
-                    },
-                    "strict_above": {
-                        "type": "boolean",
-                        "description": "True for 'strictly above / > X LPA', False for 'at least / >= X LPA'.",
-                    },
-                    "role_query": {
-                        "type": "string",
-                        "description": "Role family or title keyword (e.g. 'Data Analyst', 'SDE', 'Backend', 'AI/ML').",
-                    },
-                    "company_query": {
-                        "type": "string",
-                        "description": "Optional company name substring filter.",
-                    },
-                    "min_stipend": {
-                        "type": "number",
-                        "description": "Minimum monthly internship stipend in INR (e.g. 30000).",
-                    },
-                    "sort_by": {
-                        "type": "string",
-                        "enum": ["highest", "lowest"],
-                        "description": "Use 'lowest' when the user asks for the lowest/minimum package offered; default 'highest'.",
-                    },
-                    "limit": {
-                        "type": "integer",
-                        "description": "Maximum number of matching companies to return (1-50, default 15).",
-                    },
+                    "min_lpa": {"type": "number", "description": "Min annual CTC in LPA."},
+                    "max_lpa": {"type": "number", "description": "Max annual CTC in LPA."},
+                    "strict_above": {"type": "boolean", "description": "True for > min_lpa; False for >= min_lpa."},
+                    "role_query": {"type": "string", "description": "Role family or title keyword."},
+                    "company_query": {"type": "string", "description": "Company name filter."},
+                    "min_stipend": {"type": "number", "description": "Min monthly stipend in INR."},
+                    "sort_by": {"type": "string", "enum": ["highest", "lowest"], "description": "Use 'lowest' for min salary queries."},
+                    "limit": {"type": "integer", "description": "Max rows to list (default 8, max 20)."},
                 },
                 "additionalProperties": False,
             },
