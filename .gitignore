@@ -37,6 +37,9 @@ indepecdent_cv_testing/
 # Application data: uploaded résumés, SQLite databases and screening snapshots
 # contain candidate personal information and must never be committed.
 data/
+!app/data/
+app/data/*
+!app/data/campus_placement_snapshot.json.gz
 screening_snapshots/
 
 # SQLite databases and their journal/WAL/shared-memory sidecar files, anywhere

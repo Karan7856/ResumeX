@@ -226,6 +226,31 @@ class PlacementStatsApiTests(unittest.TestCase):
             unavailable = self.client.get("/api/placement/stats")
         self.assertEqual(unavailable.status_code, 503)
 
+    def test_bundled_snapshot_fallback_and_privacy(self):
+        import gzip
+        import re
+
+        snap = placement_stats.DEFAULT_SNAPSHOT
+        self.assertTrue(snap.is_file(), "Expected bundled sanitized placement snapshot")
+
+        with patch.object(placement_stats, "DEFAULT_CATALOGUE", Path(snap.parent / "__missing_catalogue__.jsonl")):
+            all_res = placement_stats.query_placement_stats()
+            self.assertTrue(all_res["available"])
+            self.assertEqual(all_res["corpus_totals"]["total_notices"], 757)
+            self.assertEqual(all_res["corpus_totals"]["unique_companies"], 564)
+
+            tcs_res = placement_stats.query_placement_stats(company_query="TCS")
+            self.assertEqual(tcs_res["unique_companies_count"], 1)
+
+            low_res = placement_stats.query_placement_stats(sort_by="lowest", limit=3)
+            self.assertEqual(low_res["package_summary"]["lowest_lpa"], 3.0)
+
+        raw_text = gzip.open(snap, "rt", encoding="utf-8").read()
+        self.assertEqual(re.findall(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b", raw_text), [])
+        self.assertEqual(re.findall(r"https?://\S+", raw_text, re.I), [])
+        self.assertEqual(re.findall(r"\.html?\b", raw_text, re.I), [])
+        self.assertEqual(re.findall(r"\b[6-9]\d{9}\b", raw_text), [])
+
 
 if __name__ == "__main__":
     unittest.main()

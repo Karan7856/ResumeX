@@ -165,6 +165,20 @@ class AnalyzeApiTests(unittest.TestCase):
                 ],
             )
 
+    def test_discovered_roles_falls_back_to_snapshot_when_html_dir_empty(self):
+        with patch.object(self.api, "discovered_roles", return_value=({}, 0)):
+            listing = self.client.get("/api/placement/discovered-roles")
+            self.assertEqual(listing.status_code, 200, listing.text)
+            payload = listing.json()
+            self.assertTrue(payload["is_snapshot"])
+            self.assertGreater(len(payload["roles"]), 0)
+            self.assertGreater(len(payload["top_families"]), 0)
+
+            first_id = payload["roles"][0]["id"]
+            detail = self.client.get(f"/api/placement/discovered-roles/{first_id}")
+            self.assertEqual(detail.status_code, 200, detail.text)
+            self.assertEqual(detail.json()["id"], first_id)
+
 
 if __name__ == "__main__":
     unittest.main()

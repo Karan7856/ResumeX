@@ -26,6 +26,9 @@ function PlacementPackageExplorer({ api }) {
   const [minLpa, setMinLpa] = useState('')
   const [roleFilter, setRoleFilter] = useState('')
   const [debouncedRole, setDebouncedRole] = useState('')
+  const [companyFilter, setCompanyFilter] = useState('')
+  const [debouncedCompany, setDebouncedCompany] = useState('')
+  const [sortBy, setSortBy] = useState('highest')
   const [showAll, setShowAll] = useState(false)
   const [state, setState] = useState({ loading: true, data: null, error: '' })
 
@@ -35,14 +38,21 @@ function PlacementPackageExplorer({ api }) {
   }, [roleFilter])
 
   useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedCompany(companyFilter.trim()), 240)
+    return () => window.clearTimeout(timer)
+  }, [companyFilter])
+
+  useEffect(() => {
     const controller = new AbortController()
     const params = new URLSearchParams()
     params.set('limit', showAll ? '50' : '12')
+    params.set('sort_by', sortBy)
     const parsedMin = Number(minLpa)
     if (minLpa.trim() !== '' && Number.isFinite(parsedMin) && parsedMin >= 0) {
       params.set('min_lpa', String(parsedMin))
     }
     if (debouncedRole) params.set('role', debouncedRole)
+    if (debouncedCompany) params.set('company', debouncedCompany)
 
     setState(prev => ({ ...prev, loading: true, error: '' }))
     fetch(`${api}/api/placement/stats?${params.toString()}`, { signal: controller.signal })
@@ -61,7 +71,7 @@ function PlacementPackageExplorer({ api }) {
         }
       })
     return () => controller.abort()
-  }, [api, minLpa, debouncedRole, showAll])
+  }, [api, minLpa, debouncedRole, debouncedCompany, sortBy, showAll])
 
   const data = state.data
   const summary = data?.package_summary
@@ -73,9 +83,14 @@ function PlacementPackageExplorer({ api }) {
           <span className="section-icon"><IndianRupee size={18} aria-hidden="true" /></span>
           <div>
             <h2>Package &amp; role explorer</h2>
-            <p className="muted small">Filter campus drives by minimum CTC (LPA) and role, or ask Copilot in plain English.</p>
+            <p className="muted small">Filter campus drives by minimum CTC (LPA), role, and company — or ask Copilot in plain English.</p>
           </div>
         </div>
+        {data?.corpus_totals && (
+          <span className="package-corpus-pill">
+            {data.corpus_totals.unique_companies} companies · {data.corpus_totals.total_notices} drives
+          </span>
+        )}
       </div>
 
       <div className="package-filters">
@@ -113,6 +128,22 @@ function PlacementPackageExplorer({ api }) {
               placeholder="e.g. SDE, Data Analyst, AI/ML"
               onChange={e => { setRoleFilter(e.target.value); setShowAll(false) }}
             />
+          </label>
+          <label className="field">
+            Company
+            <input
+              type="search"
+              value={companyFilter}
+              placeholder="e.g. TCS, Amazon, Cognizant"
+              onChange={e => { setCompanyFilter(e.target.value); setShowAll(false) }}
+            />
+          </label>
+          <label className="field">
+            Sort
+            <select value={sortBy} onChange={e => setSortBy(e.target.value)}>
+              <option value="highest">Highest CTC</option>
+              <option value="lowest">Lowest CTC</option>
+            </select>
           </label>
         </div>
       </div>
@@ -179,7 +210,7 @@ function PlacementPackageExplorer({ api }) {
               )}
             </>
           ) : (
-            <p className="muted small">No campus drives match these filters. Try lowering the minimum LPA or clearing the role filter.</p>
+            <p className="muted small">No campus drives match these filters. Try lowering the minimum LPA or clearing the role or company filter.</p>
           )}
         </>
       )}
@@ -264,7 +295,7 @@ export default function PlacementRoleBrowser({ api }) {
       {error && <div className="alert" role="alert"><p>{error}</p><button type="button" className="ghost" onClick={retry}>Try again</button></div>}
       {!data && !error && <p role="status">Scanning local placement notices…</p>}
       {data && <p className="muted" role="status">
-        {matches.length} of {roleScope ? roleScope.role_ids.length : data.roles.length} titles · {data.files_scanned} HTML files scanned
+        {matches.length} of {roleScope ? roleScope.role_ids.length : data.roles.length} titles · {data.files_scanned} {data.is_snapshot ? 'campus notices indexed' : 'HTML files scanned'}
       </p>}
       {data && matches.length === 0 && <p>{data.files_scanned ? 'No matching job titles or companies.' : 'University notices are unavailable in this workspace.'}</p>}
       <div className="target-role-grid">
@@ -289,9 +320,9 @@ export default function PlacementRoleBrowser({ api }) {
 function RoleNotices({ role }) {
   return <>
     <h2>{role.label}</h2>
-    {role.sources.map(source => <details key={source.filename} open={role.sources.length === 1}>
+    {role.sources.map((source, index) => <details key={`${source.company || 'notice'}-${source.filename || index}`} open={role.sources.length === 1}>
       <summary>{source.company || 'Placement notice'} {source.drive_code && `· ${source.drive_code}`}</summary>
-      <p className="muted small">{source.filename}</p>
+      {source.filename && <p className="muted small">{source.filename}</p>}
       {source.skills.length > 0 && <>
         <h3>Skills listed by the employer</h3>
         <ul>{source.skills.map((skill, index) => <li key={index}>{skill}</li>)}</ul>

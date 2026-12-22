@@ -114,11 +114,22 @@ def placement_package_stats(
 @app.get("/api/placement/discovered-roles")
 def placement_discovered_roles():
     roles, file_count = discovered_roles(ROOT / "job_descriptions/portal_2027")
-    return {"files_scanned": file_count, "top_families": top_role_families(roles.values()), "roles": [
-        {"id": role["id"], "label": role["label"], "notice_count": len(role["sources"]),
-         "companies": sorted({source["company"] for source in role["sources"] if source["company"]})}
-        for role in roles.values()
-    ]}
+    is_snapshot = False
+    if file_count == 0 and not roles:
+        snap = placement_stats.load_snapshot_discovered_roles()
+        if snap is not None:
+            roles, file_count = snap
+            is_snapshot = True
+    return {
+        "files_scanned": file_count,
+        "is_snapshot": is_snapshot,
+        "top_families": top_role_families(roles.values()),
+        "roles": [
+            {"id": role["id"], "label": role["label"], "notice_count": len(role["sources"]),
+             "companies": sorted({source["company"] for source in role["sources"] if source["company"]})}
+            for role in roles.values()
+        ],
+    }
 
 
 @app.get("/api/placement/skill-profiles")
@@ -159,7 +170,11 @@ async def analyze_skill_profile(profile_id: str, resume: UploadFile = File(...),
 
 @app.get("/api/placement/discovered-roles/{role_id}")
 def placement_discovered_role(role_id: str):
-    roles, _ = discovered_roles(ROOT / "job_descriptions/portal_2027")
+    roles, file_count = discovered_roles(ROOT / "job_descriptions/portal_2027")
+    if file_count == 0 and not roles:
+        snap = placement_stats.load_snapshot_discovered_roles()
+        if snap is not None:
+            roles, _ = snap
     if role_id not in roles:
         raise HTTPException(404, "This job title is unavailable.")
     return roles[role_id]

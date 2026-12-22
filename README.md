@@ -5,6 +5,7 @@
 **Evidence-backed résumé intelligence, personalized career roadmaps, and a tool-calling AI Copilot — built around Lovely Professional University (LPU) campus placement drives and latest hiring trends.**
 
 [![Release](https://img.shields.io/badge/release-v2.0.0-4f46e5.svg)](CHANGELOG.md)
+[![Live Demo](https://img.shields.io/badge/live%20demo-resume--x--henna.vercel.app-111827.svg)](https://resume-x-henna.vercel.app)
 [![Python](https://img.shields.io/badge/python-3.10.11-3776ab.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.162.0-009688.svg)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19.3.1-61dafb.svg)](https://react.dev/)
@@ -210,15 +211,17 @@ VITE_RESUMEX_DUAL_ROADMAP=1 VITE_RESUMEX_HYBRID_ROADMAP=0 \
 
 ## Deploy to Vercel
 
+**Live deployment:** [https://resume-x-henna.vercel.app](https://resume-x-henna.vercel.app)
+
 ResumeX ships with an all-in-one Vercel configuration (`vercel.json` + `api/index.py`) that builds the React/Vite frontend and runs the FastAPI backend as a Python serverless function under the same origin (zero CORS setup needed).
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Karan7856/ResumeX)
 
-1. Go to [vercel.com/new](https://vercel.com/new) and import **`Karan7856/ResumeX`** (or click the button above).
-2. Leave **Root Directory** as the repository root — `vercel.json` configures the frontend build (`frontend/dist`) and routes `/api/*` to `api/index.py`.
+1. Go to [vercel.com/new](https://vercel.com/new) and import **`Karan7856/ResumeX`**.
+2. Leave **Root Directory** as `./` and set **Application Preset** to **Other** — `vercel.json` configures the frontend build (`frontend/dist`) and routes `/api/*` to `api/index.py`.
 3. *(Optional)* Add `GROQ_API_KEY` under **Environment Variables** to enable Custom JD analysis and Copilot **AI Agent** mode, then click **Deploy**.
 
-> **Live vs. local data:** All 17 career roles, deterministic scoring, contextual 16-week roadmaps, Custom JD analysis, and ResumeX Copilot work live on Vercel. Private LPU placement HTML notices remain local/gitignored for privacy and are not included in public deployments.
+> **Campus dataset on Vercel:** A compact, PII-sanitized snapshot of the LPU campus placement dataset (**757 drives / 564 companies / 368 roles**) is bundled at `app/data/campus_placement_snapshot.json.gz` so **Placement insights** and Copilot placement queries work live on Vercel while raw HTML notices remain private/gitignored. Refresh it locally anytime with `python scripts/export_campus_snapshot.py`.
 
 ---
 
@@ -313,6 +316,8 @@ ResumeX/
 ├── api/
 │   └── index.py                      # Vercel serverless entrypoint for FastAPI
 ├── app/
+│   ├── data/
+│   │   └── campus_placement_snapshot.json.gz # PII-sanitized LPU snapshot for cloud deploys
 │   ├── api.py                        # FastAPI routes, upload validation, CORS
 │   ├── profile_matching.py           # 17-role rubrics (92 criteria) & deterministic scorer
 │   ├── resume_source.py              # PDF/DOCX ordered SourceBlock & project-boundary parser

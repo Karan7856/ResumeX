@@ -10,6 +10,7 @@ All parsing and aggregation happen in pure Python with zero LLM calls:
 from __future__ import annotations
 
 from functools import lru_cache
+import gzip
 import json
 from pathlib import Path
 import re
@@ -22,6 +23,7 @@ from app.placement_role_families import DATA_SPECIALTIES, _matches as match_fami
 
 
 DEFAULT_CATALOGUE = ROOT / LEVEL_1
+DEFAULT_SNAPSHOT = Path(__file__).resolve().parent / "data" / "campus_placement_snapshot.json.gz"
 DEFAULT_HTML_DIR = ROOT / "job_descriptions/portal_2027"
 DEFAULT_EXTRA_HTML_DIRS = (
     ROOT / "job_descriptions/portal_2027",
@@ -402,11 +404,52 @@ def _load_merged_cached(
     return tuple([*records, *extras]) if extras else tuple(records)
 
 
+@lru_cache(maxsize=2)
+def _load_snapshot_payload(path_str: str, mtime_ns: int, size: int) -> dict[str, Any]:
+    del mtime_ns, size  # Cache key invalidators only.
+    with gzip.open(path_str, "rt", encoding="utf-8") as fh:
+        payload = json.load(fh)
+    return payload if isinstance(payload, dict) else {}
+
+
+def load_snapshot_records(snapshot_path: Path | None = None) -> list[dict[str, Any]]:
+    path = Path(snapshot_path) if snapshot_path is not None else DEFAULT_SNAPSHOT
+    stat = path.stat()
+    payload = _load_snapshot_payload(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    raw_records = payload.get("records")
+    if not isinstance(raw_records, list):
+        raise ValueError("Invalid campus placement snapshot records")
+    return [
+        {**rec, "role_tags": set(rec.get("role_tags") or ())}
+        for rec in raw_records
+        if isinstance(rec, dict)
+    ]
+
+
+def load_snapshot_discovered_roles(snapshot_path: Path | None = None) -> tuple[dict[str, Any], int] | None:
+    path = Path(snapshot_path) if snapshot_path is not None else DEFAULT_SNAPSHOT
+    if not path.is_file():
+        return None
+    try:
+        stat = path.stat()
+        payload = _load_snapshot_payload(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+        roles = payload.get("discovered_roles")
+        files_scanned = int(payload.get("files_scanned") or 0)
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return None
+    if not isinstance(roles, dict) or not roles:
+        return None
+    return roles, files_scanned
+
+
 def load_placement_records(
     catalogue_path: Path | None = None,
     *,
     extra_html_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
+    if catalogue_path is None and extra_html_dir is None and not DEFAULT_CATALOGUE.exists():
+        if DEFAULT_SNAPSHOT.exists():
+            return load_snapshot_records(DEFAULT_SNAPSHOT)
     path = Path(catalogue_path) if catalogue_path is not None else DEFAULT_CATALOGUE
     resolved_cat = str(path.resolve())
     stat = path.stat()
