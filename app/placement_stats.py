@@ -12,6 +12,7 @@ from __future__ import annotations
 from functools import lru_cache
 import gzip
 import json
+import math
 from pathlib import Path
 import re
 from statistics import median
@@ -597,6 +598,10 @@ def query_placement_stats(
             "latest_deadline": deadlines[-1] if deadlines else None,
         },
     }
+
+    for fname, fval in (("min_lpa", min_lpa), ("max_lpa", max_lpa), ("min_stipend", min_stipend)):
+        if fval is not None and not math.isfinite(float(fval)):
+            raise ValueError(f"{fname} must be finite")
 
     role_filter = (role_query or "").strip() or None
     company_filter = (company_query or "").strip() or None

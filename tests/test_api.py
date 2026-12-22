@@ -193,5 +193,16 @@ class AnalyzeApiTests(unittest.TestCase):
             self.assertEqual(self.client.get("/api/placement/reviewed-roles").status_code, 200)
 
 
+    def test_copilot_rejects_nonfinite_json_constants(self):
+        from fastapi.testclient import TestClient
+
+        client = TestClient(self.api.app)
+        resp = client.post(
+            "/api/copilot/chat",
+            data={"message": "hello", "custom_jd_summary": '{"score_overall": NaN}', "use_llm": "false"},
+        )
+        self.assertEqual(resp.status_code, 422)
+
+
 if __name__ == "__main__":
     unittest.main()

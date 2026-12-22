@@ -32,8 +32,8 @@ Major release introducing the bounded **ResumeX Career Copilot Agent**, **LPU Ca
 - Fixed LRU cache thrashing in `app/placement_stats.py` (`maxsize=512` → `4096` + merged signature cache), reducing warm placement query latency from `~2.55s` to `~135ms` across 757 deduplicated notices.
 
 ### Verified
-- **406 / 406** backend `unittest` tests passing (including Vercel entrypoint, CORS parsing, snapshot fallback loaders, and PII-scrubbing audit).
-- **42 / 42** frontend `node --test` tests passing (**448** automated tests total).
+- **407 / 407** backend `unittest` tests passing (including Vercel entrypoint, CORS parsing, snapshot fallback loaders, `NaN`/`Inf` input hardening, and PII-scrubbing audit).
+- **42 / 42** frontend `node --test` tests passing (**449** automated tests total).
 - **Vite production build** passing cleanly (`dist/`, zero hardcoded localhost URLs).
 - **113 / 113** 17-role PDF/DOCX parity, upload fuzzing, prompt-injection, PII redaction, and CORS checks passing.
 - Live desktop (`1440×900`), mobile (`390×844`), and Vercel production (`https://resume-x-henna.vercel.app`) E2E verification passing with **0 console errors** and **100% HTTP 200** across all public routes.

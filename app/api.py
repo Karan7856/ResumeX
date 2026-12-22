@@ -13,7 +13,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
@@ -99,12 +99,12 @@ def placement_roles():
 
 @app.get("/api/placement/stats")
 def placement_package_stats(
-    min_lpa: float | None = None,
-    max_lpa: float | None = None,
+    min_lpa: float | None = Query(default=None, allow_inf_nan=False),
+    max_lpa: float | None = Query(default=None, allow_inf_nan=False),
     strict_above: bool = False,
     role: str | None = None,
     company: str | None = None,
-    min_stipend: float | None = None,
+    min_stipend: float | None = Query(default=None, allow_inf_nan=False),
     sort_by: str = "highest",
     limit: int = 25,
 ):
@@ -450,6 +450,20 @@ async def analyze_resume(
         raise HTTPException(500, "The analysis failed unexpectedly. Please try again.") from None
 
 
+def _parse_json_field(raw: str | None, expected_type: type, invalid_msg: str, type_msg: str):
+    if raw is None or not raw.strip():
+        return None
+    def _reject_nonfinite(constant: str):
+        raise ValueError(f"Unsupported JSON constant: {constant}")
+    try:
+        parsed = json.loads(raw, parse_constant=_reject_nonfinite)
+    except (json.JSONDecodeError, ValueError):
+        raise HTTPException(422, invalid_msg) from None
+    if not isinstance(parsed, expected_type):
+        raise HTTPException(422, type_msg)
+    return parsed
+
+
 @app.post("/api/copilot/chat")
 async def copilot_chat(
     message: str = Form(..., max_length=copilot_agent.MAX_MESSAGE_CHARS * 2),
@@ -460,25 +474,12 @@ async def copilot_chat(
     resume: UploadFile | None = File(default=None),
 ):
     """Stateless Career Copilot chat backed by deterministic ResumeX tools."""
-    parsed_history = None
-    if history is not None and history.strip():
-        try:
-            loaded_history = json.loads(history)
-        except json.JSONDecodeError:
-            raise HTTPException(422, "Invalid conversation history format.") from None
-        if not isinstance(loaded_history, list):
-            raise HTTPException(422, "Conversation history must be a list.")
-        parsed_history = loaded_history
-
-    parsed_jd_summary = None
-    if custom_jd_summary is not None and custom_jd_summary.strip():
-        try:
-            loaded_jd = json.loads(custom_jd_summary)
-        except json.JSONDecodeError:
-            raise HTTPException(422, "Invalid job description summary format.") from None
-        if not isinstance(loaded_jd, dict):
-            raise HTTPException(422, "Job description summary must be an object.")
-        parsed_jd_summary = loaded_jd
+    parsed_history = _parse_json_field(
+        history, list, "Invalid conversation history format.", "Conversation history must be a list."
+    )
+    parsed_jd_summary = _parse_json_field(
+        custom_jd_summary, dict, "Invalid job description summary format.", "Job description summary must be an object."
+    )
 
     resume_bytes = None
     resume_suffix = None

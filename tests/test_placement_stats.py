@@ -226,6 +226,11 @@ class PlacementStatsApiTests(unittest.TestCase):
             unavailable = self.client.get("/api/placement/stats")
         self.assertEqual(unavailable.status_code, 503)
 
+        for qs in ("min_lpa=nan", "min_lpa=inf", "max_lpa=-inf", "min_stipend=nan"):
+            with self.subTest(qs=qs):
+                resp = self.client.get(f"/api/placement/stats?{qs}")
+                self.assertEqual(resp.status_code, 422)
+
     def test_bundled_snapshot_fallback_and_privacy(self):
         import gzip
         import re

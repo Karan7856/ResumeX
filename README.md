@@ -11,7 +11,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.162.0-009688.svg)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19.3.1-61dafb.svg)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.3.5-646cff.svg)](https://vite.dev/)
-[![Tests](https://img.shields.io/badge/tests-448%20passing-047857.svg)](#testing--verification)
+[![Tests](https://img.shields.io/badge/tests-449%20passing-047857.svg)](#testing--verification)
 
 **Live App:** [https://resume-x-henna.vercel.app](https://resume-x-henna.vercel.app)
 
@@ -294,7 +294,7 @@ For local reviewer administration details, see [docs/placement-evidence-review.m
 Run from the repository root (use `.\venv\Scripts\python.exe` and `npm.cmd` on Windows):
 
 ```sh
-# Backend full unit & integration suite (406 tests, zero live LLM calls)
+# Backend full unit & integration suite (407 tests, zero live LLM calls)
 ./venv/bin/python -B -m unittest discover -s tests
 
 # Frontend unit tests (42 tests)
@@ -305,8 +305,8 @@ npm --prefix frontend run build
 ```
 
 Verified on `v2.0.0` (2026-12-23):
-- **406 / 406** backend tests passing (including Vercel serverless entrypoint, `ALLOWED_ORIGINS` CORS parsing, snapshot fallback loaders, and automated PII-scrubbing audit verifying 0 emails, 0 URLs, 0 `.htm` paths, and 0 Indian 10-digit phone numbers in `campus_placement_snapshot.json.gz`)
-- **42 / 42** frontend unit tests passing (**448** automated tests total)
+- **407 / 407** backend tests passing (including Vercel serverless entrypoint, `ALLOWED_ORIGINS` CORS parsing, snapshot fallback loaders, non-finite `NaN`/`Inf` rejection, and automated PII-scrubbing audit verifying 0 emails, 0 URLs, 0 `.htm` paths, and 0 Indian 10-digit phone numbers in `campus_placement_snapshot.json.gz`)
+- **42 / 42** frontend unit tests passing (**449** automated tests total)
 - **Vite production build** passing (`dist/`, verified zero hardcoded localhost URLs in production bundle)
 - **113 / 113** 17-role PDF/DOCX parity, upload fuzzing, prompt-injection, PII redaction, and CORS checks passing
 - Live desktop (`1440×900`), mobile (`390×844`), and Vercel production (`https://resume-x-henna.vercel.app`) E2E checks passing — including live multi-tool Groq **AI Agent** mode — with **0 console errors**
@@ -347,7 +347,7 @@ ResumeX/
 ├── scripts/
 │   ├── export_campus_snapshot.py     # PII-scrubbing exporter for LPU placement snapshot
 │   └── container_smoke.py            # Non-root offline Docker smoke test
-├── tests/                            # 406 backend tests & synthetic fixtures
+├── tests/                            # 407 backend tests & synthetic fixtures
 ├── ARCHITECTURE_DECISIONS.md         # Core design ADRs (ADR-01 to ADR-06)
 ├── CHANGELOG.md                      # Release history
 ├── Dockerfile                        # Hardened non-root Python backend container
